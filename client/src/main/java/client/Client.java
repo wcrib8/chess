@@ -6,7 +6,7 @@ import model.responses.*;
 import java.util.Arrays;
 import static java.lang.Integer.parseInt;
 
-public class Client {
+public class Client {    // client will implement a server message observer?? look for websocket or server messages...?
     private State state = State.SIGNED_OUT;
     private String authToken = null;
     private final ServerFacade serverFacade;
@@ -63,6 +63,17 @@ public class Client {
         } catch(Exception error) {
             return error.getMessage();
         }
+
+        /* phase 6 tips:
+          Command Pattern for UI: Instead of a large switch statement in the ChessClient to handle user input,
+          you could use the Command Pattern to map strings to specific executable objects.
+
+          Dependency Injection: Instead of the ServerFacade creating the communicators internally,
+          you could "inject" them via the constructor. This makes the code even more flexible and easier to test.
+
+          Error Handling Middleware: Implementing a centralized way to handle network timeouts and malformed JSON
+          would make the WebsocketCommunicator cleaner and more resilient.
+         */
     }
 
     public String help(String[] params) throws Exception { // no params check, prolly not important
