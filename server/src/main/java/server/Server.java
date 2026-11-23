@@ -9,11 +9,14 @@ import io.javalin.http.Context;
 import java.sql.SQLException;
 import java.util.Map;
 
+import io.javalin.websocket.WsMessageContext;
+import io.javalin.websocket.WsMessageHandler;
 import model.requests.*;
 import model.responses.CreateGameResult;
 import model.responses.ListGamesResult;
 import model.responses.LoginResult;
 import model.responses.RegisterResult;
+import org.jetbrains.annotations.NotNull;
 import server.exceptions.BadRequestException;
 import server.exceptions.UnauthorizedException;
 import service.*;
@@ -42,7 +45,20 @@ public class Server {
                 .put("/game", this::joinGame)
                 .delete("/db", this::clear)
                 .exception(Exception.class, this::exceptionHandler)
-                .error(404, this::notFound);
+                .error(404, this::notFound)
+                .ws("/ws", ws -> {
+                    ws.onConnect(ctx -> {
+                        ctx.enableAutomaticPings();
+                        System.out.println("WebSocket connected");
+                    });
+                    ws.onMessage(this::getWsMessageHandler);
+                    ws.onClose(ctx -> System.out.println("WebSocket closed"));
+                });
+    }
+
+    private void getWsMessageHandler(WsMessageContext ctx) { // make more changes?
+        var response = Map.of("response", ctx.message());
+        ctx.send(new Gson().toJson(response));
     }
 
     // endpoint handler methods
