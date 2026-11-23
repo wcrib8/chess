@@ -59,6 +59,8 @@ public class Client {    // client will implement a server message observer?? lo
 
     private String evaluatePromptGame(String command, String[] params) {
         try {
+            // support help, redraw, highlight moves, move, resign, and leave commands
+
             return command; // change to game functionality later for phase 6
         } catch(Exception error) {
             return error.getMessage();
