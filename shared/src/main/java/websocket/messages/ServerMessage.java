@@ -17,6 +17,8 @@ public class ServerMessage {
         NOTIFICATION
     }
 
+    // have 3 subclasses?
+
     public ServerMessage(ServerMessageType type) {
         this.serverMessageType = type;
     }

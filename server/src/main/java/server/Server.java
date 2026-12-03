@@ -19,12 +19,16 @@ import model.responses.RegisterResult;
 import org.jetbrains.annotations.NotNull;
 import server.exceptions.BadRequestException;
 import server.exceptions.UnauthorizedException;
+import server.websocket.ConnectionManager;
+import server.websocket.WebSocketHandler;
 import service.*;
 
 public class Server {
 
     private final Javalin javalin;
     private final Service service;
+    private final WebSocketHandler wsHandler;
+
     {
         try {
             service = new Service(new MySqlDataAccess());
@@ -35,6 +39,8 @@ public class Server {
 
 
     public Server() {
+        wsHandler = new WebSocketHandler(new ConnectionManager());
+
         // Register your endpoints and exception handlers here.
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .post("/user", this::register)
@@ -47,19 +53,16 @@ public class Server {
                 .exception(Exception.class, this::exceptionHandler)
                 .error(404, this::notFound)
                 .ws("/ws", ws -> {
-                    ws.onConnect(ctx -> {
-                        ctx.enableAutomaticPings();
-                        System.out.println("WebSocket connected");
-                    });
-                    ws.onMessage(this::getWsMessageHandler);
-                    ws.onClose(ctx -> System.out.println("WebSocket closed"));
+                    ws.onConnect(wsHandler);
+                    ws.onMessage(wsHandler);
+                    ws.onClose(wsHandler);
                 });
     }
 
-    private void getWsMessageHandler(WsMessageContext ctx) { // make more changes?
-        var response = Map.of("response", ctx.message());
-        ctx.send(new Gson().toJson(response));
-    }
+//    private void getWsMessageHandler(WsMessageContext ctx) { // make more changes?
+//        var response = Map.of("response", ctx.message());
+//        ctx.send(new Gson().toJson(response));
+//    }
 
     // endpoint handler methods
     private void register(Context ctx) {

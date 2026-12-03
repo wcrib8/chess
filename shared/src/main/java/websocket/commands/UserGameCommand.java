@@ -29,6 +29,8 @@ public class UserGameCommand {
         RESIGN
     }
 
+    // have 4 subclasses?
+
     public CommandType getCommandType() {
         return commandType;
     }

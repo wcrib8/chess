@@ -5,7 +5,7 @@ import model.requests.*;
 import model.responses.*;
 import java.util.Arrays;
 import static java.lang.Integer.parseInt;
-
+// ServerMessageObserver
 public class Client {    // client will implement a server message observer?? look for websocket or server messages...?
     private State state = State.SIGNED_OUT;
     private String authToken = null;
@@ -59,9 +59,15 @@ public class Client {    // client will implement a server message observer?? lo
 
     private String evaluatePromptGame(String command, String[] params) {
         try {
-            // support help, redraw, highlight moves, move, resign, and leave commands
-
-            return command; // change to game functionality later for phase 6
+            return switch (command) {
+                case "help" -> help(params); // maybe change what help prints for game state?
+                case "redraw" -> redraw(params);
+                case "move" -> makeMove(params);
+                case "leave" -> leave(params);
+                case "resign" -> resign(params);
+                case "highlight" -> highlightMoves(params);
+                default -> throw new InvalidInputException("Error: " + command + " is not an available option, type 'help' to see options.");
+            };
         } catch(Exception error) {
             return error.getMessage();
         }
@@ -76,6 +82,10 @@ public class Client {    // client will implement a server message observer?? lo
           Error Handling Middleware: Implementing a centralized way to handle network timeouts and malformed JSON
           would make the WebsocketCommunicator cleaner and more resilient.
          */
+
+        // have websocket facade that will handle certain endpoints, initiate messages based on different actions
+
+
     }
 
     public String help(String[] params) throws Exception { // no params check, prolly not important
@@ -89,6 +99,14 @@ public class Client {    // client will implement a server message observer?? lo
                   login <USERNAME> <PASSWORD> : to login to existing account
                   quit : exit the chess application
                   help : displays available actions""";
+        } else if (state == State.GAME) {
+            return """
+                    redraw : to redraw the current chess board
+                    move <POSITION> <POSITION> : to make a move. Example: move 1b 2a
+                    highlight <POSITION> : to highlight a specified pieces possible moves
+                    resign : to forfeit a game
+                    leave : to leave a game, whether playing or spectating
+                    help : displays available actions""";
         }
         return """
             Available actions, type commands in the format shown:
@@ -188,6 +206,26 @@ public class Client {    // client will implement a server message observer?? lo
         state = State.GAME;
         teamColor = "spectator";
         return String.format("spectating game %s", params[0]);
+    }
+
+    public String redraw(String[] params) {
+        return "";
+    }
+
+    public String makeMove(String[] params) {
+        return "";
+    }
+
+    public String highlightMoves(String[] params) {
+        return "";
+    }
+
+    public String resign(String[] params) {
+        return "";
+    }
+
+    public String leave(String[] params) {
+        return "";
     }
 
     public State getState() {
