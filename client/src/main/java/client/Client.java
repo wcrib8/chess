@@ -3,17 +3,21 @@ package client;
 import client.exceptions.InvalidInputException;
 import model.requests.*;
 import model.responses.*;
+import websocket.GameGateway;
+
 import java.util.Arrays;
 import static java.lang.Integer.parseInt;
 // ServerMessageObserver
 public class Client {    // client will implement a server message observer?? look for websocket or server messages...?
     private State state = State.SIGNED_OUT;
     private String authToken = null;
-    private final ServerFacade serverFacade;
+    //private final ServerFacade serverFacade;
+    private final GameGateway remote;
     private String teamColor = null;
 
-    public Client(String serverUrl) {
-        serverFacade = new ServerFacade(serverUrl);
+    public Client(GameGateway remote) {
+        //serverFacade = new ServerFacade(serverUrl);
+        this.remote = remote;
     }
 
     public String evaluateState(String prompt) {
@@ -122,7 +126,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 3) {
             throw new InvalidInputException("Error: register needs username, password, and email separated by one space");
         }
-        RegisterResult result = serverFacade.register(new RegisterRequest(params[0], params[1], params[2]));
+        RegisterResult result = remote.register(new RegisterRequest(params[0], params[1], params[2]));
         authToken = result.authToken();
         state = State.SIGNED_IN;
         return "Registered user: " + params[0];
@@ -132,7 +136,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 2) {
             throw new InvalidInputException("Error: login needs username and password separated by one space");
         }
-        LoginResult result = serverFacade.login(new LoginRequest(params[0], params[1]));
+        LoginResult result = remote.login(new LoginRequest(params[0], params[1]));
         authToken = result.authToken();
         state = State.SIGNED_IN;
         return "Logged in as " + params[0];
@@ -142,7 +146,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 0) {
             throw new InvalidInputException("Error: logout requires no extra inputs, just type 'logout'");
         }
-        serverFacade.logout(new LogoutRequest(authToken));
+        remote.logout(new LogoutRequest(authToken));
         state = State.SIGNED_OUT;
         return "logged out";
     }
@@ -151,7 +155,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 1) {
             throw new InvalidInputException("Error: create takes one word for the name of your chess game after 'create' and a space");
         }
-        serverFacade.createGame(new CreateGameRequest(authToken, params[0]));
+        remote.createGame(new CreateGameRequest(authToken, params[0]));
         return String.format("Created game %s", params[0]);
     }
 
@@ -159,7 +163,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 0) {
             throw new InvalidInputException("Error: list requires no extra inputs, just type 'list'");
         }
-        ListGamesResult result = serverFacade.listGames(new ListGamesRequest(authToken));
+        ListGamesResult result = remote.listGames(new ListGamesRequest(authToken));
         StringBuilder gameList = new StringBuilder();
         for (int gameNum=0; gameNum < result.games().size(); gameNum++) {
             var white = result.games().get(gameNum).whiteUsername();
@@ -190,7 +194,7 @@ public class Client {    // client will implement a server message observer?? lo
         } catch(Exception error) {
             throw new InvalidInputException("Error: gameID is specified first, and should only be a number separated by spaces");
         }
-        serverFacade.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID));
+        remote.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID));
 
         state = State.GAME;
         teamColor = params[1];
@@ -201,7 +205,7 @@ public class Client {    // client will implement a server message observer?? lo
         if (params.length != 1) {
             throw new InvalidInputException("Error: observe only needs the ID of the game you want to spectate");
         }
-        serverFacade.joinGame(new JoinGameRequest(authToken, "SPECTATOR", parseInt(params[0]))); // change string and int
+        remote.joinGame(new JoinGameRequest(authToken, "SPECTATOR", parseInt(params[0]))); // change string and int
         // observers don't call the join endpoint?
 
         state = State.GAME;

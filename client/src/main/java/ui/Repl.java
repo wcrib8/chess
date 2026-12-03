@@ -16,9 +16,12 @@ public class Repl {
     // padded characters:
 
 
-    private final Client client = new Client("http://localhost:8080");
+    //private final Client client = new Client("http://localhost:8080");
+    private final Client client;
 
-    public Repl() {}
+    public Repl(Client client) {
+        this.client = client;
+    }
 
     // 3 repl loops, pre-login, post-login, and game
     public void run() {

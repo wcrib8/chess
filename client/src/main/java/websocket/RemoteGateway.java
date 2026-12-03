@@ -2,6 +2,7 @@ package websocket;
 
 import client.ServerFacade;
 import model.requests.*;
+import model.responses.*;
 
 public class RemoteGateway implements GameGateway {
     private final ServerFacade serverFacade;
@@ -13,12 +14,12 @@ public class RemoteGateway implements GameGateway {
     }
 
     @Override
-    public void register(RegisterRequest request) throws Exception {
+    public RegisterResult register(RegisterRequest request) throws Exception {
 
     }
 
     @Override
-    public void login(LoginRequest request) throws Exception {
+    public LoginResult login(LoginRequest request) throws Exception {
 
     }
 
@@ -28,12 +29,17 @@ public class RemoteGateway implements GameGateway {
     }
 
     @Override
-    public void createGame(CreateGameRequest request) throws Exception {
+    public CreateGameResult createGame(CreateGameRequest request) throws Exception {
 
     }
 
     @Override
-    public void listGames(ListGamesRequest request) throws Exception {
+    public ListGamesResult listGames(ListGamesRequest request) throws Exception {
+
+    }
+
+    @Override
+    public void joinGame(JoinGameRequest request) throws Exception { // use this one? or separate into play and observe?
 
     }
 

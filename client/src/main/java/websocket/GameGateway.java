@@ -1,17 +1,20 @@
 package websocket;
 
 import model.requests.*;
+import model.responses.*;
 
 public interface GameGateway { // maybe not all void?
-    void register(RegisterRequest request) throws Exception;
+    RegisterResult register(RegisterRequest request) throws Exception;
 
-    void login(LoginRequest request) throws Exception;
+    LoginResult login(LoginRequest request) throws Exception;
 
     void logout(LogoutRequest request) throws Exception;
 
-    void createGame(CreateGameRequest request) throws Exception;
+    CreateGameResult createGame(CreateGameRequest request) throws Exception;
 
-    void listGames(ListGamesRequest request) throws Exception;
+    ListGamesResult listGames(ListGamesRequest request) throws Exception;
+
+    void joinGame(JoinGameRequest request) throws Exception;
 
     void playGame(JoinGameRequest request) throws Exception;
 
