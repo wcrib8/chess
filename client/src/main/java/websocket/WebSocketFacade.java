@@ -29,5 +29,39 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
+    @Override
+    public void onOpen(Session session, EndpointConfig endpointConfig) {}
 
+    // connect, make move, leave, resign
+    public void connect() throws Exception {// what parameters?
+        try {
+
+        } catch(Exception error) {
+            throw new Exception("oopsies in websocketfacade connect"); // change handling
+        }
+    }
+
+    public void makeMove() throws Exception { // move parameter?
+        try {
+
+        } catch(Exception error) {
+            throw new Exception("oopsies in websocketfacade makeMove"); // change handling
+        }
+    }
+
+    public void resign() throws Exception {
+        try {
+
+        } catch(Exception error) {
+            throw new Exception("oopsies in websocketfacade resign"); // change handling
+        }
+    }
+
+    public void leave() throws Exception {
+        try {
+
+        } catch(Exception error) {
+            throw new Exception("oopsies in websocketfacade leave"); // change handling
+        }
+    }
 }
