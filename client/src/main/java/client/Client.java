@@ -202,6 +202,7 @@ public class Client {    // client will implement a server message observer?? lo
             throw new InvalidInputException("Error: observe only needs the ID of the game you want to spectate");
         }
         serverFacade.joinGame(new JoinGameRequest(authToken, "SPECTATOR", parseInt(params[0]))); // change string and int
+        // observers don't call the join endpoint?
 
         state = State.GAME;
         teamColor = "spectator";
@@ -209,22 +210,27 @@ public class Client {    // client will implement a server message observer?? lo
     }
 
     public String redraw(String[] params) {
+        // redraw current board
         return "";
     }
 
     public String makeMove(String[] params) {
+        // board updates to show that move, updates all players/viewers
         return "";
     }
 
     public String highlightMoves(String[] params) {
+        // highlights specified pieces possible moves
         return "";
     }
 
     public String resign(String[] params) {
+        // prompt user to confirm, if yes game is over, not left game yet tho
         return "";
     }
 
     public String leave(String[] params) {
+        // removes user, back to post login ui, alerts clients
         return "";
     }
 
