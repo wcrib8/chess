@@ -1,11 +1,15 @@
 package client;
 
+import chess.ChessMove;
+import chess.ChessPosition;
 import client.exceptions.InvalidInputException;
 import model.requests.*;
 import model.responses.*;
 import websocket.GameGateway;
 
 import java.util.Arrays;
+import java.util.Scanner;
+
 import static java.lang.Integer.parseInt;
 
 public class Client {
@@ -105,7 +109,7 @@ public class Client {
         } else if (state == State.GAME) {
             return """
                     redraw : to redraw the current chess board
-                    move <POSITION> <POSITION> : to make a move. Example: move 1b 2a
+                    move <POSITION> <POSITION> : to make a move. Example: move b1 a2
                     highlight <POSITION> : to highlight a specified pieces possible moves
                     resign : to forfeit a game
                     leave : to leave a game, whether playing or spectating
@@ -193,7 +197,8 @@ public class Client {
         } catch(Exception error) {
             throw new InvalidInputException("Error: gameID is specified first, and should only be a number separated by spaces");
         }
-        remote.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID));
+        remote.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID)); // or play game?
+        remote.connect(authToken, gameID);
 
         state = State.GAME;
         teamColor = params[1];
@@ -205,7 +210,7 @@ public class Client {
             throw new InvalidInputException("Error: observe only needs the ID of the game you want to spectate");
         }
         remote.joinGame(new JoinGameRequest(authToken, "SPECTATOR", parseInt(params[0]))); // change string and int
-        // observers don't call the join endpoint?
+        // observers don't call the join endpoint? just ws?
 
         state = State.GAME;
         teamColor = "spectator";
@@ -221,7 +226,72 @@ public class Client {
     }
 
     public String makeMove(String[] params) throws Exception {
+        if (params.length != 2) {
+            throw new InvalidInputException("Error: move requires 2 extra inputs, the beginning position, " +
+                    "and ending position of the piece you want to move");
+        }
         // board updates to show that move, updates all players/viewers
+
+        // param size check
+        if (params[0].length() != 2 || params[1].length() != 2) {
+            throw new InvalidInputException("Error: move input positions need to be a character followed by a number, " +
+                    "separated by a space");
+        }
+
+        // letter and number check
+        var initialColumn = params[0].charAt(0);
+        var initialRow = params[0].charAt(1);
+        var finalColumn = params[1].charAt(0);
+        var finalRow = params[1].charAt(1);
+
+        int initialRowNum;
+        int finalRowNum;
+        if (!(Character.isLetter(initialColumn)) || !(Character.isLetter(finalColumn))) { // doesnt verify character and not int
+            throw new InvalidInputException("Error: ensure your move input positions start with a letter to the corresponding column!");
+        }
+        try {
+            initialRowNum = Character.getNumericValue(initialRow);
+            finalRowNum = Character.getNumericValue(finalRow);
+        } catch(Exception error) {
+            throw new InvalidInputException("Error: ensure your move input positions end with a number to the corresponding row!");
+        }
+
+        // change column letter to number
+        int initialColumnNum;
+        int finalColumnNum;
+        switch (initialColumn) {
+            case 'a' -> initialColumnNum = 1;
+            case 'b' -> initialColumnNum = 2;
+            case 'c' -> initialColumnNum = 3;
+            case 'd' -> initialColumnNum = 4;
+            case 'e' -> initialColumnNum = 5;
+            case 'f' -> initialColumnNum = 6;
+            case 'g' -> initialColumnNum = 7;
+            case 'h' -> initialColumnNum = 8;
+            default -> throw new InvalidInputException("Error: your initial column is not a letter option on the board, try again");
+        };
+
+        switch (finalColumn) {
+            case 'a' -> finalColumnNum = 1;
+            case 'b' -> finalColumnNum = 2;
+            case 'c' -> finalColumnNum = 3;
+            case 'd' -> finalColumnNum = 4;
+            case 'e' -> finalColumnNum = 5;
+            case 'f' -> finalColumnNum = 6;
+            case 'g' -> finalColumnNum = 7;
+            case 'h' -> finalColumnNum = 8;
+            default -> throw new InvalidInputException("Error: your final column is not a letter option on the board, try again");
+        };
+
+        // check that rows are not 0 or 9
+        if (initialRowNum == 0 || initialRowNum == 9 || finalRowNum == 0 || finalRowNum == 9) {
+            throw new InvalidInputException("Error: your initial or final row position cannot be 0 or 9, recheck the board");
+        }
+
+        // send off
+        remote.makeMove(authToken, gameID,
+                new ChessMove(new ChessPosition(initialRowNum, initialColumnNum), new ChessPosition(finalRowNum, finalColumnNum),
+                        null)); // null for promotion piece?
 
         return "";
     }
@@ -230,7 +300,7 @@ public class Client {
         if (params.length != 0) {
             throw new InvalidInputException("Error: highlight requires no extra inputs, just type 'highlight'");
         }
-        // highlights specified pieces possible moves
+        // highlights specified pieces possible moves. call valid moves, redraw with those moves highlighted
         return "";
     }
 
@@ -239,7 +309,14 @@ public class Client {
             throw new InvalidInputException("Error: resign requires no extra inputs, just type 'resign'");
         }
         // prompt user to confirm, if yes game is over, not left game yet tho
-        return "";
+        System.out.println("Are you sure you want to resign and forfeit the game? type 'yes' to resign");
+        Scanner scanner = new Scanner(System.in);
+        String prompt = scanner.nextLine();
+        if (prompt.equals("yes")) {
+            remote.resign(authToken, gameID); // same thing, local gameID? or game object, no param needed?
+            return "Resigned from the game. Leave to play or observe another game";
+        }
+        return "Resign failed";
     }
 
     public String leave(String[] params) throws Exception {
@@ -247,7 +324,9 @@ public class Client {
             throw new InvalidInputException("Error: leave requires no extra inputs, just type 'leave'");
         }
         // removes user, back to post login ui, alerts clients
-        return "";
+        remote.leave(authToken, gameID); // don't input gameID, just local one?
+        state = State.SIGNED_IN;
+        return "You have left the game";
     }
 
     public State getState() {

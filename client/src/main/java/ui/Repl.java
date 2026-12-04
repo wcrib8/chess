@@ -62,16 +62,31 @@ public class Repl implements NotificationObserver {
 
     @Override
     public void notify(ServerMessage message) {
-        System.out.println();
-        System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
+        System.out.println(SET_TEXT_COLOR_BLUE);
+        //System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
+        switch (message.getServerMessageType()) {
+            case NOTIFICATION -> displayNotification(message.getMessage()); // also change type to subclass here?
+            case ERROR -> displayError(message.getErrorMessage());
+            case LOAD_GAME -> loadGame(message.getGame());
+        }
         printPrompt();
+    }
+
+    private void displayNotification(String message) {
+
+    }
+
+    private void displayError(String message) {
+
+    }
+
+    private void loadGame(ChessGame game) {
+        printBoard(game.getBoard());
     }
 
 
 
-
     private void printBoard(ChessBoard board) {
-        // spectator will observe from white perspective? for now
         boolean isBlackTeam = client.getTeamColor().equalsIgnoreCase("black");
         board.resetBoard();
         System.out.print(SET_TEXT_COLOR_BLACK);
@@ -79,8 +94,6 @@ public class Repl implements NotificationObserver {
         printAllRows(isBlackTeam, board);
         printColumnLetters(isBlackTeam);
         System.out.print(RESET_TEXT_COLOR);
-
-        // need an erase screen func?
     }
 
     private void printColumnLetters(boolean isBlackTeam) {

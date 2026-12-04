@@ -30,10 +30,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             gameID = command.getGameID();
             //String username = getUsername(command.getAuthToken());
-            //saveSession(gameID, session);
+            saveSession(gameID, session); // implement this method
 
             switch (command.getCommandType()) {
-                case CONNECT -> connect(session, username, command);
+                case CONNECT -> connect(session, username, command); // switch to subclass?
                 case MAKE_MOVE -> makeMove(session, username, command);
                 case LEAVE -> leave(session, username, command);
                 case RESIGN -> resign(session, username, command);
@@ -72,20 +72,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void connect(Session session, String username, UserGameCommand command) {
         // send load game message back to root client
         connections.add(command.getGameID(), session);
-        var message = String.format("%s has joined the game", username); // as a spectator? player?
+        var message = String.format("%s has joined the game", username); // as a spectator? player? doesn't matter?
         var serverMessage = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
         //connections.broadcast
     }
 
     private void makeMove(Session session, String username, UserGameCommand command) {
+        // find connection, make move on that board
 
+        connections.
     }
 
     private void leave(Session session, String username, UserGameCommand command) {
+        connections.remove(); // username? or session?
 
     }
 
     private void resign(Session session, String username, UserGameCommand command) {
 
+    }
+
+    private void saveSession(int gameID, Session session) {
+        // do what?
     }
 }

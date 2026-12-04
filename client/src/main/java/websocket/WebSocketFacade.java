@@ -23,6 +23,7 @@ public class WebSocketFacade extends Endpoint {
             this.session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
                 notificationObserver.notify(serverMessage);
+                // if error here, send a notificationObserver.notify(new ErrorMessage()) ???
             });
         } catch(Exception error) {
             throw new Exception("something wrong websocket facade"); // change what exceptions I catch and throw!!!!
