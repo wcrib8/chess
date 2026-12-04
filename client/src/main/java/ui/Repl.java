@@ -8,7 +8,7 @@ import chess.ChessPosition;
 import client.Client;
 import client.State;
 import websocket.NotificationObserver;
-import websocket.messages.ServerMessage;
+import websocket.messages.*;
 
 import static ui.EscapeSequences.*;
 
@@ -65,9 +65,9 @@ public class Repl implements NotificationObserver {
         System.out.println(SET_TEXT_COLOR_BLUE);
         //System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
         switch (message.getServerMessageType()) {
-            case NOTIFICATION -> displayNotification(message.getMessage()); // also change type to subclass here?
-            case ERROR -> displayError(message.getErrorMessage());
-            case LOAD_GAME -> loadGame(message.getGame());
+            case NOTIFICATION -> displayNotification(((NotificationMessage)message).getMessage()); // also change type to subclass here?
+            case ERROR -> displayError(((ErrorMessage)message).getErrorMessage());
+            case LOAD_GAME -> loadGame(((LoadGameMessage)message).getGame());
         }
         printPrompt();
     }
