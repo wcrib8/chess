@@ -9,9 +9,9 @@ public class RemoteGateway implements GameGateway {
     private final ServerFacade serverFacade;
     private final WebSocketFacade ws;
 
-    public RemoteGateway(String serverUrl) throws Exception {
+    public RemoteGateway(String serverUrl, NotificationObserver notificationObserver) throws Exception {
         this.serverFacade = new ServerFacade(serverUrl);
-        this.ws = new WebSocketFacade(serverUrl); // have web socket make its own object? take out and let client implement?
+        this.ws = new WebSocketFacade(serverUrl, notificationObserver); // have web socket make its own object? take out and let client implement?
     }
 
     @Override

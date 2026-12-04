@@ -7,13 +7,19 @@ import chess.ChessGame;
 import chess.ChessPosition;
 import client.Client;
 import client.State;
+import websocket.NotificationObserver;
+import websocket.messages.ServerMessage;
 
 import static ui.EscapeSequences.*;
 
-public class Repl {
-    private final Client client;
+public class Repl implements NotificationObserver {
+    private Client client;
 
-    public Repl(Client client) {
+//    public Repl(Client client) {
+//        this.client = client;
+//    }
+
+    public void setClient(Client client) {
         this.client = client;
     }
 
@@ -53,6 +59,14 @@ public class Repl {
             gameLoop(scanner, new ChessBoard());
         }
     }
+
+    @Override
+    public void notify(ServerMessage serverMessage) {
+
+    }
+
+
+
 
     private void printBoard(ChessBoard board) {
         // spectator will observe from white perspective? for now
