@@ -1,25 +1,32 @@
 package server.websocket;
 
 import org.eclipse.jetty.websocket.api.Session;
-
-import javax.management.Notification;
-import java.io.IOException;
+import websocket.messages.ServerMessage;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ConnectionManager {
-    private final ConcurrentHashMap<Integer, Session> games = new ConcurrentHashMap<>();  // key is game id?
+    private final ConcurrentHashMap<Integer, Set<Session>> games = new ConcurrentHashMap<>();
 
     public void add(int gameID, Session session) {
-        games.put(gameID, session); // gameID?
+        games.computeIfAbsent(gameID, key -> ConcurrentHashMap.newKeySet()).add(session);
     }
 
-    public void remove(int gameID) { // gameID was Session
-        games.remove(gameID); // gameID?
+    public void remove(Session session) {
+        for (Set<Session> players : games.values()) {
+            players.remove(session);
+        }
     }
 
-    public void broadcast(Session excludeSession, Notification notification) throws IOException {
-        String message = notification.toString();
-        for (Session session : games.values()) {
+    public void sendToRoot(Session session, String message) throws Exception {
+        if (session.isOpen()) {
+            session.getRemote().sendString(message);
+        }
+    }
+
+    public void broadcast(Session excludeSession, ServerMessage notification, int gameID) throws Exception {
+        String message = notification.toString(); // need to string for each server message type?
+        for (Session session : games.get(gameID)) { // get specific game
             if (session.isOpen()) {
                 if (!session.equals(excludeSession)) {
                     session.getRemote().sendString(message);

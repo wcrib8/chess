@@ -3,7 +3,7 @@ package websocket.messages;
 public class NotificationMessage extends ServerMessage {
     private final String message;
 
-    NotificationMessage(ServerMessage.ServerMessageType type, String message) {
+    public NotificationMessage(ServerMessage.ServerMessageType type, String message) {
         super(type);
         this.message = message;
     }

@@ -1,6 +1,7 @@
 package server;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccess;
 import dataaccess.exceptions.*;
 import dataaccess.sql.MySqlDataAccess;
 import io.javalin.*;
@@ -29,17 +30,14 @@ public class Server {
     private final Service service;
     private final WebSocketHandler wsHandler;
 
-    {
-        try {
-            service = new Service(new MySqlDataAccess());
-        } catch (DataAccessException | SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-
     public Server() {
-        wsHandler = new WebSocketHandler();
+        try {
+            DataAccess dataAccess = new MySqlDataAccess();
+            service = new Service(dataAccess);
+            wsHandler = new WebSocketHandler(dataAccess);
+        } catch (DataAccessException | SQLException e) {
+            throw new RuntimeException("Failed to initialize database", e);
+        }
 
         // Register your endpoints and exception handlers here.
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
