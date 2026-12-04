@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import dataaccess.DataAccess;
 import model.data.GameData;
@@ -36,7 +37,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             gameID = command.getGameID();
             String username = dataAccess.getUser(command.getAuthToken()).username();
-            saveSession(gameID, session); // implement this method
+            //saveSession(gameID, session); // implement this method
 
             switch (command.getCommandType()) {
                 case CONNECT -> connect(session, username, command);
@@ -56,23 +57,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // more? delete connection?
     }
 
-//    private void enter(String visitorName, Session session) throws IOException {
-//        connections.add(session);
-//        var message = String.format("%s is in the shop", visitorName); // change to chess version...
-//        var notification = new Notification(Notification.Type.ARRIVAL, message);
-//        connections.broadcast(session, notification);
-//    }
-
-//    private void exit(String visitorName, Session session) throws IOException {
-//        var message = String.format("%s left the shop", visitorName); // change to chess...
-//        var notification = new Notification(Notification.Type.DEPARTURE, message);
-//        connections.broadcast(session, notification);
-//        connections.remove(session);
-//    }
-
-    // every command has type, authtoken, and gameid
     private void connect(Session session, String username, UserGameCommand command) throws Exception {
-        // send load game message back to root client, notification to everyone else
+        // save session
         connections.add(command.getGameID(), session);
 
         // send notification that person joined
@@ -85,47 +71,90 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } else {
             message = String.format("%s has joined the game as a spectator!", username);
         }
-        connections.broadcast(session, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message));
+        connections.broadcast(session, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
 
         // send board back to root
-
+        connections.sendToRoot(session, new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game.game()));
     }
 
-    private void makeMove(Session session, String username, MakeMoveCommand command) {
+    private void makeMove(Session session, String username, MakeMoveCommand command) throws Exception {
         // validate authtoken, game exists, game not over, this users turn, user is color of piece being moved, move is legal
+        var auth = dataAccess.getAuth(command.getAuthToken());
+        if (auth == null) {
+            throw new Exception(); // fix
+        }
+        GameData game = dataAccess.getGame(command.getGameID());
+        if (game == null) {
+            throw new Exception(); // fix
+        }
+        // check game not over
 
-        // apply the move and save to db
+        // check if its this users turn //how to get
+        if ( != game.game().getTeamTurn()) {
+            throw new Exception(); // fix
+        }
+        // check user is color of piece being moved
+
+        // apply move, makeMove checks if valid, save to db
+        ChessMove move = command.getMove();
+        game.game().makeMove(move); // already saved to db?  // make sure to catch the invalid move somewhere
+        game.game().setTeamTurn();
+        dataAccess.updateGame(game, "white", username); // need? how get player color?
+
+
 
         // send load game to everyone including root
+        connections.broadcast(null, new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, game.game()), command.getGameID());
 
         // send notification to all others describing move
+        var message = String.format("%s moved from %s to %s", username, move.getStartPosition(), move.getEndPosition());
+        connections.broadcast(session, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
 
         // if check/checkmate/stalemate, send another notification
-
-        //connections.
+        if (game.game().isInCheckmate()) { // team color, other team only
+            message = String.format("%s is in checkmate! Game over!", );// other team color's username
+            connections.broadcast(null, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
+            // mark game as ended.....
+        } else if (game.game().isInStalemate()) {
+            message = String.format("%s is in stalemate! Game over!", );// other team color's username
+            connections.broadcast(null, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
+            // mark game as ended.....
+        } else if (game.game().isInCheck()) {
+            message = String.format("%s is in check!", );// other team color's username
+            connections.broadcast(null, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
+        }
     }
 
-    private void leave(Session session, String username, UserGameCommand command) {
-        //connections.remove(); // username? or session?
+    private void leave(Session session, String username, UserGameCommand command) throws Exception {
+        // remove session
+        connections.remove(session);
 
         // if player, clear name from db
-
-        // remove connection from manager
+        GameData game = dataAccess.getGame(command.getGameID());
+        if (game.whiteUsername().equals(username)) {
+            dataAccess.updateGame(game, "WHITE", null);
+        } else if (game.blackUsername().equals(username)) {
+            dataAccess.updateGame(game, "BLACK", null);
+        }
 
         // send notification
-
+        var message = String.format("%s has left the game", username);
+        connections.broadcast(session, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
     }
 
-    private void resign(Session session, String username, UserGameCommand command) {
+    private void resign(Session session, String username, UserGameCommand command) throws Exception {
         // observers cant resign, player cant resign twice, nobody can resign once game is over
+        GameData game = dataAccess.getGame(command.getGameID());
+        if (!game.whiteUsername().equals(username) && !game.blackUsername().equals(username)) {
+            throw new Exception("oopsies resign"); // fix later
+        }
+        // check if game is over?
 
-        // mark the game as over
+        // mark the game as over?
 
         // send notification to everyone including root
-    }
-
-    private void saveSession(int gameID, Session session) {
-        // do what?
+        var message = String.format("%s has resigned!", username);
+        connections.broadcast(null, new NotificationMessage(ServerMessage.ServerMessageType.NOTIFICATION, message), command.getGameID());
     }
 
     private void sendMessage(Session session, int gameID, ServerMessage message) {

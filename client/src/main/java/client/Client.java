@@ -1,7 +1,6 @@
 package client;
 
-import chess.ChessMove;
-import chess.ChessPosition;
+import chess.*
 import client.exceptions.InvalidInputException;
 import model.requests.*;
 import model.responses.*;
@@ -17,6 +16,7 @@ public class Client {
     private String authToken = null;
     private final GameGateway remote;
     private String teamColor = null;
+    private ChessGame game = null;
 
     public Client(GameGateway remote) {
         this.remote = remote;

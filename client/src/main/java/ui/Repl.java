@@ -44,10 +44,12 @@ public class Repl implements NotificationObserver {
     }
 
     public void gameLoop(Scanner scanner, ChessBoard board) {
-        printBoard(board);
+        printBoard(board); // remove now for phase 6...
         System.out.print("\njust printing board for phase 5 purposes. more to come\n");
         client.changeState();
         // have while in game loop
+
+        // probably can remove this whole function now...?
     }
 
     private void printPrompt() {
@@ -62,10 +64,8 @@ public class Repl implements NotificationObserver {
 
     @Override
     public void notify(ServerMessage message) {
-        System.out.println(SET_TEXT_COLOR_BLUE);
-        //System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
         switch (message.getServerMessageType()) {
-            case NOTIFICATION -> displayNotification(((NotificationMessage)message).getMessage()); // also change type to subclass here?
+            case NOTIFICATION -> displayNotification(((NotificationMessage)message).getMessage());
             case ERROR -> displayError(((ErrorMessage)message).getErrorMessage());
             case LOAD_GAME -> loadGame(((LoadGameMessage)message).getGame());
         }
@@ -73,11 +73,11 @@ public class Repl implements NotificationObserver {
     }
 
     private void displayNotification(String message) {
-
+        System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
     }
 
     private void displayError(String message) {
-
+        System.out.println(SET_TEXT_COLOR_RED + message + RESET_TEXT_COLOR);
     }
 
     private void loadGame(ChessGame game) {
