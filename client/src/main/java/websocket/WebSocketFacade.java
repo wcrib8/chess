@@ -2,16 +2,15 @@ package websocket;
 
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
 import java.net.URI;
 
 public class WebSocketFacade extends Endpoint {
-
     Session session;
     NotificationObserver notificationObserver;
 
-    //, NotificationObserver notificationObserver
     public WebSocketFacade(String url, NotificationObserver notificationObserver) throws Exception {
         try {
             url = url.replace("http", "ws");
@@ -33,34 +32,37 @@ public class WebSocketFacade extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
 
-    // connect, make move, leave, resign
-    public void connect() throws Exception {// what parameters?
+    public void connect(String authToken, int gameID) throws Exception {// what parameters?
         try {
-
+            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
             throw new Exception("oopsies in websocketfacade connect"); // change handling
         }
     }
 
-    public void makeMove() throws Exception { // move parameter?
+    public void makeMove(String authToken, int gameID) throws Exception { // move parameter?
         try {
-
+            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
             throw new Exception("oopsies in websocketfacade makeMove"); // change handling
         }
     }
 
-    public void resign() throws Exception {
+    public void resign(String authToken, int gameID) throws Exception {
         try {
-
+            var command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
             throw new Exception("oopsies in websocketfacade resign"); // change handling
         }
     }
 
-    public void leave() throws Exception {
+    public void leave(String authToken, int gameID) throws Exception {
         try {
-
+            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
             throw new Exception("oopsies in websocketfacade leave"); // change handling
         }

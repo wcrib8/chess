@@ -7,15 +7,14 @@ import websocket.GameGateway;
 
 import java.util.Arrays;
 import static java.lang.Integer.parseInt;
-// ServerMessageObserver
-public class Client {    // client will implement a server message observer?? look for websocket or server messages...?
+
+public class Client {
     private State state = State.SIGNED_OUT;
     private String authToken = null;
     private final GameGateway remote;
     private String teamColor = null;
 
     public Client(GameGateway remote) {
-        //serverFacade = new ServerFacade(serverUrl);
         this.remote = remote;
 
     }
@@ -213,27 +212,40 @@ public class Client {    // client will implement a server message observer?? lo
         return String.format("spectating game %s", params[0]);
     }
 
-    public String redraw(String[] params) {
-        // redraw current board
+    public String redraw(String[] params) throws Exception {
+        if (params.length != 0) {
+            throw new InvalidInputException("Error: redraw requires no extra inputs, just type 'redraw'");
+        }
+
         return "";
     }
 
-    public String makeMove(String[] params) {
+    public String makeMove(String[] params) throws Exception {
         // board updates to show that move, updates all players/viewers
+
         return "";
     }
 
-    public String highlightMoves(String[] params) {
+    public String highlightMoves(String[] params) throws Exception {
+        if (params.length != 0) {
+            throw new InvalidInputException("Error: highlight requires no extra inputs, just type 'highlight'");
+        }
         // highlights specified pieces possible moves
         return "";
     }
 
-    public String resign(String[] params) {
+    public String resign(String[] params) throws Exception {
+        if (params.length != 0) {
+            throw new InvalidInputException("Error: resign requires no extra inputs, just type 'resign'");
+        }
         // prompt user to confirm, if yes game is over, not left game yet tho
         return "";
     }
 
-    public String leave(String[] params) {
+    public String leave(String[] params) throws Exception {
+        if (params.length != 0) {
+            throw new InvalidInputException("Error: leave requires no extra inputs, just type 'leave'");
+        }
         // removes user, back to post login ui, alerts clients
         return "";
     }

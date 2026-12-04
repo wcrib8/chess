@@ -61,8 +61,10 @@ public class Repl implements NotificationObserver {
     }
 
     @Override
-    public void notify(ServerMessage serverMessage) {
-
+    public void notify(ServerMessage message) {
+        System.out.println();
+        System.out.println(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR);
+        printPrompt();
     }
 
 

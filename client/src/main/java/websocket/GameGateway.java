@@ -20,11 +20,13 @@ public interface GameGateway { // maybe not all void?
 
     void observeGame(JoinGameRequest request) throws Exception;
 
-    void makeMove() throws Exception;
+    void connect(String authToken, int gameID) throws Exception;
 
-    void resign() throws Exception;
+    void makeMove(String authToken, int gameID) throws Exception;
 
-    void leave() throws Exception;
+    void resign(String authToken, int gameID) throws Exception;
+
+    void leave(String authToken, int gameID) throws Exception;
 
     // redraw or highlight need??
 }

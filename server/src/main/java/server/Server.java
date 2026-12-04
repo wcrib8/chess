@@ -39,7 +39,7 @@ public class Server {
 
 
     public Server() {
-        wsHandler = new WebSocketHandler(new ConnectionManager());
+        wsHandler = new WebSocketHandler();
 
         // Register your endpoints and exception handlers here.
         javalin = Javalin.create(config -> config.staticFiles.add("web"))

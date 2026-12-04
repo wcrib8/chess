@@ -55,17 +55,22 @@ public class RemoteGateway implements GameGateway {
     }
 
     @Override
-    public void makeMove() throws Exception {
-        ws.makeMove();
+    public void connect(String authToken, int gameID) throws Exception {
+        ws.connect(authToken, gameID);
     }
 
     @Override
-    public void resign() throws Exception {
-        ws.resign();
+    public void makeMove(String authToken, int gameID) throws Exception {
+        ws.makeMove(authToken, gameID);
     }
 
     @Override
-    public void leave() throws Exception {
-        ws.leave();
+    public void resign(String authToken, int gameID) throws Exception {
+        ws.resign(authToken, gameID);
+    }
+
+    @Override
+    public void leave(String authToken, int gameID) throws Exception {
+        ws.leave(authToken, gameID);
     }
 }
