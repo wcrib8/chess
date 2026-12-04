@@ -11,13 +11,13 @@ import static java.lang.Integer.parseInt;
 public class Client {    // client will implement a server message observer?? look for websocket or server messages...?
     private State state = State.SIGNED_OUT;
     private String authToken = null;
-    //private final ServerFacade serverFacade;
     private final GameGateway remote;
     private String teamColor = null;
 
     public Client(GameGateway remote) {
         //serverFacade = new ServerFacade(serverUrl);
         this.remote = remote;
+
     }
 
     public String evaluateState(String prompt) {

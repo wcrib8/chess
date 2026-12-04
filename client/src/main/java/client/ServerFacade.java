@@ -12,9 +12,6 @@ import model.responses.*;
 
 
 public class ServerFacade {
-
-    // Mapping HTTP error codes (like 401 or 403) into meaningful client-side exceptions.
-
     private final String serverUrl;
     private final HttpClient httpClient = HttpClient.newHttpClient();
 

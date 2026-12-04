@@ -11,11 +11,12 @@ public class WebSocketFacade extends Endpoint {
     Session session;
     NotificationObserver notificationObserver;
 
-    public WebSocketFacade(String url, NotificationObserver notificationObserver) throws Exception {
+    //, NotificationObserver notificationObserver
+    public WebSocketFacade(String url) throws Exception {
         try {
             url = url.replace("http", "ws");
             URI socketURI = new URI(url + "/ws");
-            this.notificationObserver = notificationObserver;
+            var notificationObserver = new NotificationObserver();
 
             WebSocketContainer container = ContainerProvider.getWebSocketContainer();
             this.session = container.connectToServer(this, socketURI);

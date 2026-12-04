@@ -11,12 +11,6 @@ import client.State;
 import static ui.EscapeSequences.*;
 
 public class Repl {
-    // board dimensions:
-
-    // padded characters:
-
-
-    //private final Client client = new Client("http://localhost:8080");
     private final Client client;
 
     public Repl(Client client) {

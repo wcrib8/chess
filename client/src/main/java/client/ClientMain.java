@@ -10,7 +10,7 @@ public class ClientMain {
         String serverUrl = "http://localhost:8080";
         try {
             // view object?
-            var remote = new RemoteGateway(serverUrl, );
+            var remote = new RemoteGateway(serverUrl);
             var client = new Client(remote);
             new Repl(client).run(); // relp also takes a view object? prolly just need repl
         } catch(Exception error) {
