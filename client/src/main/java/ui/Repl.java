@@ -35,7 +35,7 @@ public class Repl implements NotificationObserver {
             try {
                 result = client.evaluateState(prompt);
                 System.out.print(SET_TEXT_COLOR_GREEN + result);
-                checkIfInGame(scanner);
+                checkIfInGame(result);
                 // if play or observe, send to another loop?
             } catch (Exception error) {
                 System.out.print(error.getMessage());
@@ -43,22 +43,25 @@ public class Repl implements NotificationObserver {
         }
     }
 
-    public void gameLoop(Scanner scanner, ChessBoard board) {
-        printBoard(board); // remove now for phase 6...
-        System.out.print("\njust printing board for phase 5 purposes. more to come\n");
-        client.changeState();
-        // have while in game loop
-
-        // probably can remove this whole function now...?
+    public void printGameCommands(String result) { //, ChessBoard board) {
+//        printBoard(board); // remove now for phase 6...
+//        System.out.print("\njust printing board for phase 5 purposes. more to come\n");
+//        client.changeState();
+//        // have while in game loop
+//
+//        // probably can remove this whole function now...?
+        switch (result) {
+            case "redrawing board" -> printBoard(client.getBoard());
+        }
     }
 
     private void printPrompt() {
         System.out.print("\n" + RESET + "[" + client.getState() + "] >>> " + SET_TEXT_COLOR_MAGENTA);
     }
 
-    private void checkIfInGame(Scanner scanner) {
+    private void checkIfInGame(String result) {
         if (client.getState() == State.GAME) {
-            gameLoop(scanner, new ChessBoard());
+            printGameCommands(result);
         }
     }
 

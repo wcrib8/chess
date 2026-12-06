@@ -221,8 +221,7 @@ public class Client {
         if (params.length != 0) {
             throw new InvalidInputException("Error: redraw requires no extra inputs, just type 'redraw'");
         }
-
-        return "";
+        return "redrawing board";
     }
 
     public String makeMove(String[] params) throws Exception {
@@ -300,6 +299,8 @@ public class Client {
         if (params.length != 0) {
             throw new InvalidInputException("Error: highlight requires no extra inputs, just type 'highlight'");
         }
+        // actually needs one input, have checks like in make move, and such, then call redraw with the possible moves
+
         // highlights specified pieces possible moves. call valid moves, redraw with those moves highlighted
         return "";
     }
@@ -332,6 +333,8 @@ public class Client {
     public State getState() {
         return state;
     }
+
+    public ChessBoard getBoard() {return game.getBoard();}
 
     public void changeState() {
         state = State.SIGNED_IN; // temporary function for phase 5, delete later

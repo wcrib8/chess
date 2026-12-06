@@ -28,13 +28,15 @@ public class Server {
 
     private final Javalin javalin;
     private final Service service;
+    private final GameService gameService;
     private final WebSocketHandler wsHandler;
 
     public Server() {
         try {
             DataAccess dataAccess = new MySqlDataAccess();
             service = new Service(dataAccess);
-            wsHandler = new WebSocketHandler(dataAccess);
+            gameService = new GameService(dataAccess);
+            wsHandler = new WebSocketHandler(gameService);
         } catch (DataAccessException | SQLException e) {
             throw new RuntimeException("Failed to initialize database", e);
         }
