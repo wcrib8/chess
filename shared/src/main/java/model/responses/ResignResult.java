@@ -1,4 +1,4 @@
 package model.responses;
 
-public record ResignResult() {
+public record ResignResult(String username) {
 }

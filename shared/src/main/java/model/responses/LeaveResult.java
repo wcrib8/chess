@@ -1,4 +1,4 @@
 package model.responses;
 
-public record LeaveResult() {
+public record LeaveResult(String username) {
 }

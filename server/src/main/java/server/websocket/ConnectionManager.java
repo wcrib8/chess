@@ -27,12 +27,15 @@ public class ConnectionManager {
     }
 
     public void broadcast(Session excludeSession, ServerMessage notification, int gameID) throws Exception {
-        //String message = notification.toString(); // need toString for each server message type?
-        for (Session session : games.get(gameID)) { // get specific game
-            if (session.isOpen()) {
-                if (!session.equals(excludeSession)) {
-                    session.getRemote().sendString(gson.toJson(notification));
-                }
+        Set<Session> sessions = games.get(gameID);
+        if (sessions == null) {
+            return;
+        }
+
+        String json = gson.toJson(notification);
+        for (Session session : sessions) {
+            if (session.isOpen() && !session.equals(excludeSession)) {
+                session.getRemote().sendString(json);
             }
         }
     }

@@ -5,9 +5,12 @@ import chess.ChessMove;
 import dataaccess.DataAccess;
 import model.data.GameData;
 import model.responses.*;
+import server.exceptions.UnauthorizedException;
+import websocket.messages.NotificationMessage;
 
 import static chess.ChessGame.TeamColor.BLACK;
 import static chess.ChessGame.TeamColor.WHITE;
+import static websocket.messages.ServerMessage.ServerMessageType.NOTIFICATION;
 
 public class GameService {
     private final DataAccess dataAccess;
@@ -17,18 +20,22 @@ public class GameService {
     }
 
     public ConnectResult connect(String authToken, int gameID) throws Exception {
-        String message;
         GameData game = dataAccess.getGame(gameID);
         String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
 
-        // update game first? then how have team color?
+        // check auth
+        if (username == null) {
+            throw new UnauthorizedException("Error: unauthorized");
+        }
 
+        // update game first? then how have team color?
+        String message;
         if (game.whiteUsername().equals(username)) {
             message = String.format("%s has joined the game as white!", username);
         } else if (game.blackUsername().equals(username)) {
             message = String.format("%s has joined the game as black!", username);
         } else {
-            message = String.format("%s has joined the game as a spectator!", username);
+            message = String.format("%s is spectating!", username);
         }
 
         return new ConnectResult(game.game(), message); // is this the updated game?
@@ -73,15 +80,44 @@ public class GameService {
         game.game().setTeamTurn(enemyTeamColor);
         dataAccess.updateGame(game, "white", username); // need? how get player color?
 
-        return new MakeMoveResult(username, game.game(), move, enemyTeamColor); // is this the updated game?
+        String statusMessage = null;
+        if (game.game().isInCheckmate(enemyTeamColor)) { // team color, other team only
+            statusMessage = String.format("%s is in checkmate! Game over!", );// other team color's username
+            // mark game as ended.....
+        } else if (game.game().isInStalemate(enemyTeamColor)) {
+            statusMessage = String.format("%s is in stalemate! Game over!", );// other team color's username
+            // mark game as ended.....
+        } else if (game.game().isInCheck(enemyTeamColor)) {
+            statusMessage = String.format("%s is in check!", );// other team color's username
+        }
+
+        return new MakeMoveResult(username, game.game(), move, enemyTeamColor, statusMessage); // is this the updated game?
     }
 
-    public ResignResult resign() throws Exception {
+    public ResignResult resign(String authToken, int gameID) throws Exception {
+        // observers cant resign, player cant resign twice, nobody can resign once game is over
+        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
+        GameData game = dataAccess.getGame(gameID);
+        if (!game.whiteUsername().equals(username) && !game.blackUsername().equals(username)) { // this way? or pass in team color?
+            throw new Exception("oopsies resign"); // fix later
+        }
+        // check if game is over?
 
-        return new ResignResult();
+        // mark the game as over?
+
+        return new ResignResult(username);
     }
 
-    public LeaveResult leave() throws Exception {
-        return new LeaveResult();
+    public LeaveResult leave(String authToken, int gameID) throws Exception {
+        // if player, clear name from db
+        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
+        GameData game = dataAccess.getGame(gameID);
+        if (game.whiteUsername().equals(username)) { // check this way? or pass team color?
+            dataAccess.updateGame(game, "WHITE", null);
+        } else if (game.blackUsername().equals(username)) {
+            dataAccess.updateGame(game, "BLACK", null);
+        }
+
+        return new LeaveResult(username);
     }
 }
