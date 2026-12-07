@@ -31,12 +31,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleMessage(WsMessageContext ctx) throws Exception {
-        //int gameID = -1;
         Session session = ctx.session;
-
         try {
             UserGameCommand command = gson.fromJson(ctx.message(), UserGameCommand.class);
-            //gameID = command.getGameID();
 
             switch (command.getCommandType()) {
                 case CONNECT -> connect(session, command);

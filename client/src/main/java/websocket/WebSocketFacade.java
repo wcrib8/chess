@@ -1,7 +1,9 @@
 package websocket;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
@@ -26,14 +28,14 @@ public class WebSocketFacade extends Endpoint {
                 // if error here, send a notificationObserver.notify(new ErrorMessage()) ???
             });
         } catch(Exception error) {
-            throw new Exception("something wrong websocket facade"); // change what exceptions I catch and throw!!!!
+            throw new Exception("Something wrong in websocket facade");
         }
     }
 
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
 
-    public void connect(String authToken, int gameID) throws Exception {// what parameters?
+    public void connect(String authToken, int gameID) throws Exception {
         try {
             var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
@@ -42,9 +44,9 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void makeMove(String authToken, int gameID) throws Exception { // move parameter?
+    public void makeMove(String authToken, int gameID, ChessMove move) throws Exception {
         try {
-            var command = new UserGameCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID);
+            var command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
             throw new Exception("oopsies in websocketfacade makeMove"); // change handling

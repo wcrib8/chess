@@ -1,6 +1,6 @@
 package client;
 
-import chess.*
+import chess.*;
 import client.exceptions.InvalidInputException;
 import model.requests.*;
 import model.responses.*;
@@ -16,7 +16,8 @@ public class Client {
     private String authToken = null;
     private final GameGateway remote;
     private String teamColor = null;
-    private ChessGame game = null;
+    //private ChessGame myGame = null;
+    private int myGameID = -1;
 
     public Client(GameGateway remote) {
         this.remote = remote;
@@ -201,6 +202,7 @@ public class Client {
         remote.connect(authToken, gameID);
 
         state = State.GAME;
+        myGameID = gameID;
         teamColor = params[1];
         return String.format("joined game %s as team %s", params[0], teamColor);
     }
@@ -209,10 +211,13 @@ public class Client {
         if (params.length != 1) {
             throw new InvalidInputException("Error: observe only needs the ID of the game you want to spectate");
         }
-        remote.joinGame(new JoinGameRequest(authToken, "SPECTATOR", parseInt(params[0]))); // change string and int
+        int gameID = parseInt(params[0]);
+        remote.joinGame(new JoinGameRequest(authToken, "SPECTATOR", gameID));
+        remote.connect(authToken, gameID);
         // observers don't call the join endpoint? just ws?
 
         state = State.GAME;
+        myGameID = gameID;
         teamColor = "spectator";
         return String.format("spectating game %s", params[0]);
     }
@@ -229,9 +234,6 @@ public class Client {
             throw new InvalidInputException("Error: move requires 2 extra inputs, the beginning position, " +
                     "and ending position of the piece you want to move");
         }
-        // board updates to show that move, updates all players/viewers
-
-        // param size check
         if (params[0].length() != 2 || params[1].length() != 2) {
             throw new InvalidInputException("Error: move input positions need to be a character followed by a number, " +
                     "separated by a space");
@@ -288,11 +290,11 @@ public class Client {
         }
 
         // send off
-        remote.makeMove(authToken, gameID,
-                new ChessMove(new ChessPosition(initialRowNum, initialColumnNum), new ChessPosition(finalRowNum, finalColumnNum),
-                        null)); // null for promotion piece?
+        ChessMove move = new ChessMove(new ChessPosition(initialRowNum, initialColumnNum),
+                new ChessPosition(finalRowNum, finalColumnNum), null); // null for promotion piece?
+        remote.makeMove(authToken, myGameID, move);
 
-        return "";
+        return "made move!";
     }
 
     public String highlightMoves(String[] params) throws Exception {
@@ -314,7 +316,7 @@ public class Client {
         Scanner scanner = new Scanner(System.in);
         String prompt = scanner.nextLine();
         if (prompt.equals("yes")) {
-            remote.resign(authToken, gameID); // same thing, local gameID? or game object, no param needed?
+            remote.resign(authToken, myGameID); // same thing, local gameID? or game object, no param needed?
             return "Resigned from the game. Leave to play or observe another game";
         }
         return "Resign failed";
@@ -325,16 +327,15 @@ public class Client {
             throw new InvalidInputException("Error: leave requires no extra inputs, just type 'leave'");
         }
         // removes user, back to post login ui, alerts clients
-        remote.leave(authToken, gameID); // don't input gameID, just local one?
+        remote.leave(authToken, myGameID); // don't input gameID, just local one?
         state = State.SIGNED_IN;
+        myGameID = -1;
         return "You have left the game";
     }
 
     public State getState() {
         return state;
     }
-
-    public ChessBoard getBoard() {return game.getBoard();}
 
     public void changeState() {
         state = State.SIGNED_IN; // temporary function for phase 5, delete later

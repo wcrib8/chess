@@ -41,7 +41,7 @@ public class GameService {
         String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
         if (game == null) {
-            throw new Exception(); // fix  // need this?
+            throw new Exception("trying to play a game that doesn't exist!");
         }
         // check game not over
         if (assertGameOver(game.game())) {

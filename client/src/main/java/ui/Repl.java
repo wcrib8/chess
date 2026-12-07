@@ -14,6 +14,7 @@ import static ui.EscapeSequences.*;
 
 public class Repl implements NotificationObserver {
     private Client client;
+    ChessBoard lastBoard = null;
 
 //    public Repl(Client client) {
 //        this.client = client;
@@ -36,7 +37,6 @@ public class Repl implements NotificationObserver {
                 result = client.evaluateState(prompt);
                 System.out.print(SET_TEXT_COLOR_GREEN + result);
                 checkIfInGame(result);
-                // if play or observe, send to another loop?
             } catch (Exception error) {
                 System.out.print(error.getMessage());
             }
@@ -51,7 +51,7 @@ public class Repl implements NotificationObserver {
 //
 //        // probably can remove this whole function now...?
         switch (result) {
-            case "redrawing board" -> printBoard(client.getBoard());
+            case "redrawing board" -> printBoard(lastBoard);
         }
     }
 
@@ -85,6 +85,7 @@ public class Repl implements NotificationObserver {
 
     private void loadGame(ChessGame game) {
         printBoard(game.getBoard());
+        lastBoard = game.getBoard();
     }
 
 
@@ -92,7 +93,7 @@ public class Repl implements NotificationObserver {
     private void printBoard(ChessBoard board) {
         boolean isBlackTeam = client.getTeamColor().equalsIgnoreCase("black");
         board.resetBoard();
-        System.out.print(SET_TEXT_COLOR_BLACK);
+        System.out.println(SET_TEXT_COLOR_BLACK);
         printColumnLetters(isBlackTeam);
         printAllRows(isBlackTeam, board);
         printColumnLetters(isBlackTeam);

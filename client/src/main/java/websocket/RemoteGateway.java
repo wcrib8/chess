@@ -1,5 +1,6 @@
 package websocket;
 
+import chess.ChessMove;
 import client.ServerFacade;
 import model.data.*;
 import model.requests.*;
@@ -11,7 +12,7 @@ public class RemoteGateway implements GameGateway {
 
     public RemoteGateway(String serverUrl, NotificationObserver notificationObserver) throws Exception {
         this.serverFacade = new ServerFacade(serverUrl);
-        this.ws = new WebSocketFacade(serverUrl, notificationObserver); // have web socket make its own object? take out and let client implement?
+        this.ws = new WebSocketFacade(serverUrl, notificationObserver);
     }
 
     @Override
@@ -60,8 +61,8 @@ public class RemoteGateway implements GameGateway {
     }
 
     @Override
-    public void makeMove(String authToken, int gameID) throws Exception {
-        ws.makeMove(authToken, gameID);
+    public void makeMove(String authToken, int gameID, ChessMove move) throws Exception {
+        ws.makeMove(authToken, gameID, move);
     }
 
     @Override

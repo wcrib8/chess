@@ -1,5 +1,6 @@
 package websocket;
 
+import chess.ChessMove;
 import model.requests.*;
 import model.responses.*;
 
@@ -22,7 +23,7 @@ public interface GameGateway { // maybe not all void?
 
     void connect(String authToken, int gameID) throws Exception;
 
-    void makeMove(String authToken, int gameID) throws Exception;
+    void makeMove(String authToken, int gameID, ChessMove move) throws Exception;
 
     void resign(String authToken, int gameID) throws Exception;
 
