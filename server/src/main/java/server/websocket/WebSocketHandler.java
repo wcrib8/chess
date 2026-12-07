@@ -9,6 +9,7 @@ import server.exceptions.UnauthorizedException;
 import service.GameService;
 import websocket.commands.*;
 import websocket.messages.*;
+import websocket.exceptions.*;
 import javax.swing.*;
 import static websocket.messages.ServerMessage.ServerMessageType.*;
 
@@ -43,10 +44,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case LEAVE -> leave(session, command);
                 case RESIGN -> resign(session, command);
             }
-        } catch (UnauthorizedException error) {
-            connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: Unauthorized"));
-        } catch (InvalidMoveException error) {
-            connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: invalid move" + error)); // add extra error message?
+        } catch (UnauthorizedException | InvalidMoveException | InvalidGameCommandException error) {
+            connections.sendToRoot(session, new ErrorMessage(ERROR, error.toString()));
         } catch (Exception error) {
             connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: unknown error in websocket handler"));
         }

@@ -24,6 +24,11 @@ public class ChessGame {
         this.board.resetBoard();
     }
 
+    public ChessGame(ChessBoard board, TeamColor color) {
+        this.board = board;
+        this.currentTeamTurn = color;
+    }
+
     /**
      * @return Which team's turn it is
      */

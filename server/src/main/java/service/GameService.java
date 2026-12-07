@@ -2,15 +2,16 @@ package service;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import model.data.GameData;
 import model.responses.*;
 import server.exceptions.UnauthorizedException;
-import websocket.messages.NotificationMessage;
+import websocket.exceptions.InvalidGameCommandException;
 
 import static chess.ChessGame.TeamColor.BLACK;
 import static chess.ChessGame.TeamColor.WHITE;
-import static websocket.messages.ServerMessage.ServerMessageType.NOTIFICATION;
+
 
 public class GameService {
     private final DataAccess dataAccess;
@@ -24,7 +25,7 @@ public class GameService {
         String username = authorized(authToken);
 
         String message;
-        if (game.whiteUsername().equals(username)) {   // make this method
+        if (game.whiteUsername().equals(username)) {
             message = String.format("%s has joined the game as white!", username);
         } else if (game.blackUsername().equals(username)) {
             message = String.format("%s has joined the game as black!", username);
@@ -32,7 +33,7 @@ public class GameService {
             message = String.format("%s is spectating!", username);
         }
 
-        return new ConnectResult(game.game(), message); // is this the updated game?
+        return new ConnectResult(game.game(), message);
     }
 
     public MakeMoveResult makeMove(String authToken, int gameID, ChessMove move) throws Exception {
@@ -42,12 +43,10 @@ public class GameService {
         if (game == null) {
             throw new Exception(); // fix  // need this?
         }
-        assertGameNotOver(game.game());
-
         // check game not over
-
-        // check what exception catches i need in handler.......
-
+        if (assertGameOver(game.game())) {
+            throw new InvalidMoveException("Game is over! You can't make anymore moves");
+        }
 
         // check if its this users turn //how to get
         ChessGame.TeamColor rootTeamColor = null;
@@ -57,48 +56,55 @@ public class GameService {
             rootTeamColor = BLACK;
         }
         if (rootTeamColor != game.game().getTeamTurn()) {
-            throw new Exception(); // fix
+            throw new InvalidGameCommandException("It's not your turn!"); // fix
         }
+
         // check user is color of piece being moved
-
-        // apply move, makeMove checks if valid, save to db
-        game.game().makeMove(move); // already saved to db?  // make sure to catch the invalid move somewhere
-
-        ChessGame.TeamColor enemyTeamColor;
-        if (rootTeamColor == WHITE) {
-            enemyTeamColor = BLACK;
+        if (game.game().getBoard().getPiece(move.getStartPosition()).getTeamColor() != rootTeamColor) {
+            throw new InvalidMoveException("You can't move an enemy piece!");
         }
-        else {
-            enemyTeamColor = WHITE;
+
+        // check if move gets out of check, then apply move, makeMove checks if valid
+        if (game.game().isInCheck(rootTeamColor)) {
+            ChessGame temporaryGame = new ChessGame(game.game().getBoard(), rootTeamColor);
+            temporaryGame.makeMove(move);
+            if (game.game().isInCheck(rootTeamColor)) {
+                throw new InvalidMoveException("Can't make this move, perform a move to get out of check!");
+            }
         }
+        game.game().makeMove(move);
+
+        // set other team's turn, check for check/checkmate/stalemate, prepare message
+        ChessGame.TeamColor enemyTeamColor = getEnemyColor(rootTeamColor);
         game.game().setTeamTurn(enemyTeamColor);
-        dataAccess.updateGame(game, "white", username); // need? how get player color?
-
+        String enemyUsername = getEnemyUsername(enemyTeamColor, game);
         String statusMessage = null;
-        if (game.game().isInCheckmate(enemyTeamColor)) { // team color, other team only
-            statusMessage = String.format("%s is in checkmate! Game over!", );// other team color's username
-            // mark game as ended.....
+        if (game.game().isInCheckmate(enemyTeamColor)) {
+            statusMessage = String.format("%s is in checkmate! Game over!", enemyUsername);
+            game.game().setGameOver();
         } else if (game.game().isInStalemate(enemyTeamColor)) {
-            statusMessage = String.format("%s is in stalemate! Game over!", );// other team color's username
-            // mark game as ended.....
+            statusMessage = String.format("%s is in stalemate! Game over!", enemyUsername);
+            game.game().setGameOver();
         } else if (game.game().isInCheck(enemyTeamColor)) {
-            statusMessage = String.format("%s is in check!", );// other team color's username
+            statusMessage = String.format("%s is in check!", enemyUsername);
         }
 
-        return new MakeMoveResult(username, game.game(), move, enemyTeamColor, statusMessage); // is this the updated game?
+        return new MakeMoveResult(username, game.game(), move, enemyTeamColor, statusMessage);
     }
 
     public ResignResult resign(String authToken, int gameID) throws Exception {
-        // observers cant resign, player cant resign twice, nobody can resign once game is over
+        // observers cant resign
         String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
-        if (!game.whiteUsername().equals(username) && !game.blackUsername().equals(username)) { // this way? or pass in team color?
-            throw new Exception("oopsies resign"); // fix later
+        if (!game.whiteUsername().equals(username) && !game.blackUsername().equals(username)) {
+            throw new InvalidGameCommandException("Observers can't resign!");
         }
-        // check if game is over?
+        // check if game is over, nobody can resign (players not resigning twice check here? just once game over?)
+        if (assertGameOver(game.game())) {
+            throw new InvalidGameCommandException("Game is over! You can't resign anymore");
+        }
 
-        // mark the game as over?
-
+        game.game().setGameOver();
         return new ResignResult(username);
     }
 
@@ -106,11 +112,13 @@ public class GameService {
         // if player, clear name from db
         String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
-        if (game.whiteUsername().equals(username)) { // check this way? or pass team color?
+        if (game.whiteUsername().equals(username)) {
             dataAccess.updateGame(game, "WHITE", null);
         } else if (game.blackUsername().equals(username)) {
             dataAccess.updateGame(game, "BLACK", null);
         }
+
+        // ok leaving without resigning or game over?
 
         return new LeaveResult(username);
     }
@@ -123,11 +131,27 @@ public class GameService {
             }
             return username;
         } catch (Exception error) {
-            throw new UnauthorizedException("Error: unauthorized " + error);
+            throw new UnauthorizedException("Error: unauthorized ");
         }
     }
 
-    private void assertGameNotOver(ChessGame game) {
-        // verify a game's game over attribute?
+    private boolean assertGameOver(ChessGame game) {
+        return game.isGameOver();
+    }
+
+    private ChessGame.TeamColor getEnemyColor(ChessGame.TeamColor rootColor) {
+        if (rootColor == WHITE) {
+            return BLACK;
+        } else {
+            return WHITE;
+        }
+    }
+
+    private String getEnemyUsername(ChessGame.TeamColor enemyColor, GameData game) {
+        if (enemyColor == WHITE) {
+            return game.whiteUsername();
+        } else {
+            return game.blackUsername();
+        }
     }
 }
