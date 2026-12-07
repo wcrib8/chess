@@ -21,16 +21,10 @@ public class GameService {
 
     public ConnectResult connect(String authToken, int gameID) throws Exception {
         GameData game = dataAccess.getGame(gameID);
-        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
+        String username = authorized(authToken);
 
-        // check auth
-        if (username == null) {
-            throw new UnauthorizedException("Error: unauthorized");
-        }
-
-        // update game first? then how have team color?
         String message;
-        if (game.whiteUsername().equals(username)) {
+        if (game.whiteUsername().equals(username)) {   // make this method
             message = String.format("%s has joined the game as white!", username);
         } else if (game.blackUsername().equals(username)) {
             message = String.format("%s has joined the game as black!", username);
@@ -43,17 +37,17 @@ public class GameService {
 
     public MakeMoveResult makeMove(String authToken, int gameID, ChessMove move) throws Exception {
         // validate authtoken, game exists, game not over, this users turn, user is color of piece being moved, move is legal
-        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
-        var auth = dataAccess.getAuth(authToken);
-        if (auth == null) {
-            throw new Exception(); // fix
-        }
+        String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
         if (game == null) {
-            throw new Exception(); // fix
+            throw new Exception(); // fix  // need this?
         }
+        assertGameNotOver(game.game());
 
         // check game not over
+
+        // check what exception catches i need in handler.......
+
 
         // check if its this users turn //how to get
         ChessGame.TeamColor rootTeamColor = null;
@@ -96,7 +90,7 @@ public class GameService {
 
     public ResignResult resign(String authToken, int gameID) throws Exception {
         // observers cant resign, player cant resign twice, nobody can resign once game is over
-        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
+        String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
         if (!game.whiteUsername().equals(username) && !game.blackUsername().equals(username)) { // this way? or pass in team color?
             throw new Exception("oopsies resign"); // fix later
@@ -110,7 +104,7 @@ public class GameService {
 
     public LeaveResult leave(String authToken, int gameID) throws Exception {
         // if player, clear name from db
-        String username = dataAccess.getAuth(authToken).username(); // catch unauthorized?
+        String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
         if (game.whiteUsername().equals(username)) { // check this way? or pass team color?
             dataAccess.updateGame(game, "WHITE", null);
@@ -119,5 +113,21 @@ public class GameService {
         }
 
         return new LeaveResult(username);
+    }
+
+    private String authorized(String authToken) throws Exception {
+        try {
+            String username = dataAccess.getAuth(authToken).username();
+            if (username == null) {
+                throw new UnauthorizedException("Error: unauthorized");
+            }
+            return username;
+        } catch (Exception error) {
+            throw new UnauthorizedException("Error: unauthorized " + error);
+        }
+    }
+
+    private void assertGameNotOver(ChessGame game) {
+        // verify a game's game over attribute?
     }
 }

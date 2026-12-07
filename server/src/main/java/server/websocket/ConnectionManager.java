@@ -11,7 +11,7 @@ public class ConnectionManager {
     private final Gson gson = new Gson();
 
     public void add(int gameID, Session session) {
-        games.computeIfAbsent(gameID, key -> ConcurrentHashMap.newKeySet()).add(session);
+        games.computeIfAbsent(gameID, _ -> ConcurrentHashMap.newKeySet()).add(session);
     }
 
     public void remove(Session session) {

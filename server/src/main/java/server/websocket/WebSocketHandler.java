@@ -14,7 +14,6 @@ import static websocket.messages.ServerMessage.ServerMessageType.*;
 
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
-    //public static final ServerMessage.ServerMessageType SERVER_MESSAGE_TYPE = ServerMessage.ServerMessageType.NOTIFICATION;
     private final ConnectionManager connections = new ConnectionManager();
     private final GameService gameService;
     private final Gson gson = new Gson();
@@ -47,7 +46,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } catch (UnauthorizedException error) {
             connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: Unauthorized"));
         } catch (InvalidMoveException error) {
-            connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: invalid move"));
+            connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: invalid move" + error)); // add extra error message?
         } catch (Exception error) {
             connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: unknown error in websocket handler"));
         }
@@ -107,9 +106,5 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         // send notification to everyone including root
         var message = String.format("%s has resigned!", result.username());
         connections.broadcast(null, new NotificationMessage(NOTIFICATION, message), command.getGameID());
-    }
-
-    private void sendMessage(Session session, int gameID, ServerMessage message) {
-
     }
 }

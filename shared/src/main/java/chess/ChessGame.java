@@ -15,6 +15,7 @@ public class ChessGame {
     private ChessBoard board;
     private TeamColor currentTeamTurn;
     public ChessMove lastMove;
+    private boolean gameOver = false;
 
     public ChessGame() {
         this.board = new ChessBoard();
@@ -46,6 +47,10 @@ public class ChessGame {
         WHITE,
         BLACK
     }
+
+    public boolean isGameOver() {return gameOver;}
+
+    public void setGameOver() {gameOver = true;}
 
     /**
      * Gets all valid moves for a piece at the given location
