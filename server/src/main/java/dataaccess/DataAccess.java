@@ -24,6 +24,8 @@ public interface DataAccess {
 
     void updateGame(GameData gameData, String playerColor, String username) throws DataAccessException;
 
+    void updateGameplay(GameData gameData) throws DataAccessException;
+
     void createAuth(AuthData authData) throws DataAccessException;
 
     AuthData getAuth(String authToken) throws DataAccessException;

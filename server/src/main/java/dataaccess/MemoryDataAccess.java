@@ -66,6 +66,9 @@ public class MemoryDataAccess implements DataAccess {
         }
     }
 
+    public void updateGameplay(GameData gameData) {
+    }
+
     public void createAuth(AuthData authData) {
         authorized.put(authData.authToken(), authData);
     }

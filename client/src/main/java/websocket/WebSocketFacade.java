@@ -5,7 +5,7 @@ import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
-import websocket.messages.ServerMessage;
+import websocket.messages.*;
 
 import java.net.URI;
 
@@ -24,8 +24,11 @@ public class WebSocketFacade extends Endpoint {
 
             this.session.addMessageHandler(String.class, message -> {
                 ServerMessage serverMessage = new Gson().fromJson(message, ServerMessage.class);
-                notificationObserver.notify(serverMessage);
-                // if error here, send a notificationObserver.notify(new ErrorMessage()) ???
+                switch (serverMessage.getServerMessageType()) {
+                    case LOAD_GAME -> notificationObserver.notify(new Gson().fromJson(message, LoadGameMessage.class));
+                    case ERROR -> notificationObserver.notify(new Gson().fromJson(message, ErrorMessage.class));
+                    case NOTIFICATION -> notificationObserver.notify(new Gson().fromJson(message, NotificationMessage.class));
+                };
             });
         } catch(Exception error) {
             throw new Exception("Something wrong in websocket facade");

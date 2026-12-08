@@ -15,13 +15,14 @@ public class ChessGame {
     private ChessBoard board;
     private TeamColor currentTeamTurn;
     public ChessMove lastMove;
-    private boolean gameOver = false;
+    private boolean gameOver;
 
     public ChessGame() {
         this.board = new ChessBoard();
         this.currentTeamTurn = TeamColor.WHITE;
         // end game enforcer?
         this.board.resetBoard();
+        this.gameOver = false;
     }
 
     public ChessGame(ChessBoard board, TeamColor color) {

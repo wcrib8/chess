@@ -69,7 +69,7 @@ public class Client {
     private String evaluatePromptGame(String command, String[] params) {
         try {
             return switch (command) {
-                case "help" -> help(params); // maybe change what help prints for game state?
+                case "help" -> help(params);
                 case "redraw" -> redraw(params);
                 case "move" -> makeMove(params);
                 case "leave" -> leave(params);
@@ -80,21 +80,6 @@ public class Client {
         } catch(Exception error) {
             return error.getMessage();
         }
-
-        /* phase 6 tips:
-          Command Pattern for UI: Instead of a large switch statement in the ChessClient to handle user input,
-          you could use the Command Pattern to map strings to specific executable objects.
-
-          Dependency Injection: Instead of the ServerFacade creating the communicators internally,
-          you could "inject" them via the constructor. This makes the code even more flexible and easier to test.
-
-          Error Handling Middleware: Implementing a centralized way to handle network timeouts and malformed JSON
-          would make the WebsocketCommunicator cleaner and more resilient.
-         */
-
-        // have websocket facade that will handle certain endpoints, initiate messages based on different actions
-
-
     }
 
     public String help(String[] params) throws Exception { // no params check, prolly not important
@@ -305,7 +290,6 @@ public class Client {
 
         highlightPosition = new ChessPosition(rowNum, columnNum);
 
-        // highlights specified pieces possible moves. call valid moves, redraw with those moves highlighted
         return "highlighting possible moves";
     }
 
@@ -318,7 +302,7 @@ public class Client {
         Scanner scanner = new Scanner(System.in);
         String prompt = scanner.nextLine();
         if (prompt.equals("yes")) {
-            remote.resign(authToken, myGameID); // same thing, local gameID? or game object, no param needed?
+            remote.resign(authToken, myGameID);
             return "Resigned from the game. Leave to play or observe another game";
         }
         return "Resign failed";

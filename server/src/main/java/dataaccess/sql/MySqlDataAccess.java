@@ -154,6 +154,15 @@ public class MySqlDataAccess implements DataAccess {
         }
     }
 
+    public void updateGameplay(GameData gameData) throws DataAccessException {
+        try {
+            String statement = "UPDATE games SET game=? WHERE gameID=?";
+            executeUpdate(statement, gameData.game(), gameData.gameID());
+        } catch (SQLException error) {
+            throw new DataAccessException("Error: failed to connect to database. ", error);
+        }
+    }
+
     public void createAuth(AuthData authData) throws DataAccessException {
         var statement = "INSERT INTO auth (authToken, username) VALUES (?, ?)";
         try {

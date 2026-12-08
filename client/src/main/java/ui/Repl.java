@@ -27,7 +27,6 @@ public class Repl implements NotificationObserver {
         this.client = client;
     }
 
-    // 3 repl loops, pre-login, post-login, and game
     public void run() {
         System.out.println("♕ 240 Chess Client: Type 'help' to get started.");
         Scanner scanner = new Scanner(System.in);
@@ -46,13 +45,7 @@ public class Repl implements NotificationObserver {
         }
     }
 
-    public void printGameCommands(String result) { //, ChessBoard board) {
-//        printBoard(board); // remove now for phase 6...
-//        System.out.print("\njust printing board for phase 5 purposes. more to come\n");
-//        client.changeState();
-//        // have while in game loop
-//
-//        // probably can remove this whole function now...?
+    public void printGameCommands(String result) {
         switch (result) {
             case "redrawing board" -> printBoard(lastGame.getBoard(), null);
             case "highlighting possible moves" -> highlight();
@@ -113,7 +106,6 @@ public class Repl implements NotificationObserver {
 
     private void printBoard(ChessBoard board, Collection<ChessPosition> highlightSpots) {
         boolean isBlackTeam = client.getTeamColor().equalsIgnoreCase("black");
-        board.resetBoard();
         System.out.println(SET_TEXT_COLOR_BLACK);
         printColumnLetters(isBlackTeam);
         printAllRows(isBlackTeam, board, highlightSpots);
@@ -170,8 +162,10 @@ public class Repl implements NotificationObserver {
 
     private void printBoardBackground(int row, int column, Collection<ChessPosition> highlightSpots) {
         ChessPosition checkHighlight = new ChessPosition(row, column);
-        if (highlightSpots.contains(checkHighlight)) {
-            System.out.print(SET_BG_COLOR_GREEN);
+        if (highlightSpots != null) {
+            if (highlightSpots.contains(checkHighlight)) {
+                System.out.print(SET_BG_COLOR_GREEN);
+            }
         }
         if ((row + column) % 2 == 0) {
             System.out.print(SET_BG_COLOR_LIGHT_GREY);

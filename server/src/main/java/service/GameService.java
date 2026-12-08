@@ -56,7 +56,7 @@ public class GameService {
             rootTeamColor = BLACK;
         }
         if (rootTeamColor != game.game().getTeamTurn()) {
-            throw new InvalidGameCommandException("It's not your turn!"); // fix
+            throw new InvalidGameCommandException("It's not your turn!");
         }
 
         // check user is color of piece being moved
@@ -89,7 +89,9 @@ public class GameService {
             statusMessage = String.format("%s is in check!", enemyUsername);
         }
 
-        return new MakeMoveResult(username, game.game(), move, enemyTeamColor, statusMessage);
+        dataAccess.updateGameplay(game);
+        ChessGame newGame = dataAccess.getGame(gameID).game();
+        return new MakeMoveResult(username, newGame, move, enemyTeamColor, statusMessage);
     }
 
     public ResignResult resign(String authToken, int gameID) throws Exception {
@@ -105,6 +107,7 @@ public class GameService {
         }
 
         game.game().setGameOver();
+        dataAccess.updateGameplay(game);
         return new ResignResult(username);
     }
 

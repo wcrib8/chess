@@ -17,6 +17,7 @@ import java.util.UUID;
 public class Service {
 
     private final DataAccess dataAccess;
+    private int gameID = 0;
 
     public Service(DataAccess dataAccess) {
         this.dataAccess = dataAccess;
@@ -74,9 +75,9 @@ public class Service {
             }
 
             // create new game
-            int gameID = dataAccess.createGame(new GameData(0, null, null, request.gameName(), new ChessGame()));
-
-            return new CreateGameResult(gameID);
+            int newGameID = dataAccess.createGame(new GameData(gameID, null, null, request.gameName(), new ChessGame()));
+            gameID = newGameID;
+            return new CreateGameResult(newGameID);
         }
         return null;
     }
