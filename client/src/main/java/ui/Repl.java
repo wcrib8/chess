@@ -1,9 +1,12 @@
 package ui;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Scanner;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPosition;
 import client.Client;
 import client.State;
@@ -14,7 +17,7 @@ import static ui.EscapeSequences.*;
 
 public class Repl implements NotificationObserver {
     private Client client;
-    ChessBoard lastBoard = null;
+    ChessGame lastGame = null;
 
 //    public Repl(Client client) {
 //        this.client = client;
@@ -51,7 +54,8 @@ public class Repl implements NotificationObserver {
 //
 //        // probably can remove this whole function now...?
         switch (result) {
-            case "redrawing board" -> printBoard(lastBoard);
+            case "redrawing board" -> printBoard(lastGame.getBoard(), null);
+            case "highlighting possible moves" -> highlight();
         }
     }
 
@@ -84,18 +88,35 @@ public class Repl implements NotificationObserver {
     }
 
     private void loadGame(ChessGame game) {
-        printBoard(game.getBoard());
-        lastBoard = game.getBoard();
+        printBoard(game.getBoard(), null);
+        lastGame = game;
+    }
+
+    private void highlight() {
+        ChessPosition position = client.getHighlightPosition();
+        if (position == null) {
+            System.out.println("Oops! that position doesn't have a piece, try again!");
+        } else {
+            Collection<ChessMove> moves = lastGame.validMoves(position);
+            Collection<ChessPosition> highlightSpots = new ArrayList<>();
+            for (ChessMove move : moves) {
+                highlightSpots.add(move.getEndPosition());
+            }
+            if (highlightSpots.isEmpty()) {
+                System.out.println("No possible moves for this piece!");
+            } else {
+                printBoard(lastGame.getBoard(), highlightSpots);
+            }
+        }
     }
 
 
-
-    private void printBoard(ChessBoard board) {
+    private void printBoard(ChessBoard board, Collection<ChessPosition> highlightSpots) {
         boolean isBlackTeam = client.getTeamColor().equalsIgnoreCase("black");
         board.resetBoard();
         System.out.println(SET_TEXT_COLOR_BLACK);
         printColumnLetters(isBlackTeam);
-        printAllRows(isBlackTeam, board);
+        printAllRows(isBlackTeam, board, highlightSpots);
         printColumnLetters(isBlackTeam);
         System.out.print(RESET_TEXT_COLOR);
     }
@@ -111,19 +132,19 @@ public class Repl implements NotificationObserver {
         }
     }
 
-    private void printAllRows(boolean isBlackTeam, ChessBoard board) {
+    private void printAllRows(boolean isBlackTeam, ChessBoard board, Collection<ChessPosition> highlightSpots) {
         if (isBlackTeam) {
             for (int row = 1; row < 9; row++) {
                 System.out.print("\n");
                 printRowNumber(row);
-                printChessRow(row, true, board);
+                printChessRow(row, true, board, highlightSpots);
                 printRowNumber(row);
             }
         } else {
             for (int row = 8; row > 0; row--) {
                 System.out.print("\n");
                 printRowNumber(row);
-                printChessRow(row, false, board);
+                printChessRow(row, false, board, highlightSpots);
                 printRowNumber(row);
             }
         }
@@ -133,21 +154,25 @@ public class Repl implements NotificationObserver {
         System.out.print(SET_BG_COLOR_MAGENTA + " " + row + " " + RESET_BG_COLOR);
     }
 
-    private void printChessRow(int row, boolean isBlackTeam, ChessBoard board) {
+    private void printChessRow(int row, boolean isBlackTeam, ChessBoard board, Collection<ChessPosition> highlightSpots) {
         if (isBlackTeam) {
             for (int column = 8; column > 0; column--) {
-                printBoardBackground(row, column);
+                printBoardBackground(row, column, highlightSpots);
                 printBoardPiece(row, column, board);
             }
         } else {
             for (int column = 1; column < 9; column++) {
-                printBoardBackground(row, column);
+                printBoardBackground(row, column, highlightSpots);
                 printBoardPiece(row, column, board);
             }
         }
     }
 
-    private void printBoardBackground(int row, int column) {
+    private void printBoardBackground(int row, int column, Collection<ChessPosition> highlightSpots) {
+        ChessPosition checkHighlight = new ChessPosition(row, column);
+        if (highlightSpots.contains(checkHighlight)) {
+            System.out.print(SET_BG_COLOR_GREEN);
+        }
         if ((row + column) % 2 == 0) {
             System.out.print(SET_BG_COLOR_LIGHT_GREY);
         }

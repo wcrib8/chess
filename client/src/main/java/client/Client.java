@@ -18,6 +18,7 @@ public class Client {
     private String teamColor = null;
     //private ChessGame myGame = null;
     private int myGameID = -1;
+    private ChessPosition highlightPosition = null;
 
     public Client(GameGateway remote) {
         this.remote = remote;
@@ -247,7 +248,7 @@ public class Client {
 
         int initialRowNum;
         int finalRowNum;
-        if (!(Character.isLetter(initialColumn)) || !(Character.isLetter(finalColumn))) { // doesnt verify character and not int
+        if (!(Character.isLetter(initialColumn)) || !(Character.isLetter(finalColumn))) {
             throw new InvalidInputException("Error: ensure your move input positions start with a letter to the corresponding column!");
         }
         try {
@@ -258,31 +259,8 @@ public class Client {
         }
 
         // change column letter to number
-        int initialColumnNum;
-        int finalColumnNum;
-        switch (initialColumn) {
-            case 'a' -> initialColumnNum = 1;
-            case 'b' -> initialColumnNum = 2;
-            case 'c' -> initialColumnNum = 3;
-            case 'd' -> initialColumnNum = 4;
-            case 'e' -> initialColumnNum = 5;
-            case 'f' -> initialColumnNum = 6;
-            case 'g' -> initialColumnNum = 7;
-            case 'h' -> initialColumnNum = 8;
-            default -> throw new InvalidInputException("Error: your initial column is not a letter option on the board, try again");
-        };
-
-        switch (finalColumn) {
-            case 'a' -> finalColumnNum = 1;
-            case 'b' -> finalColumnNum = 2;
-            case 'c' -> finalColumnNum = 3;
-            case 'd' -> finalColumnNum = 4;
-            case 'e' -> finalColumnNum = 5;
-            case 'f' -> finalColumnNum = 6;
-            case 'g' -> finalColumnNum = 7;
-            case 'h' -> finalColumnNum = 8;
-            default -> throw new InvalidInputException("Error: your final column is not a letter option on the board, try again");
-        };
+        int initialColumnNum = convertColumnToNum(initialColumn, "initial");
+        int finalColumnNum = convertColumnToNum(finalColumn, "final");
 
         // check that rows are not 0 or 9
         if (initialRowNum == 0 || initialRowNum == 9 || finalRowNum == 0 || finalRowNum == 9) {
@@ -298,13 +276,37 @@ public class Client {
     }
 
     public String highlightMoves(String[] params) throws Exception {
-        if (params.length != 0) {
-            throw new InvalidInputException("Error: highlight requires no extra inputs, just type 'highlight'");
+        if (params.length != 1) {
+            throw new InvalidInputException("Error: highlight requires one extra input, the specified piece");
         }
-        // actually needs one input, have checks like in make move, and such, then call redraw with the possible moves
+        if (params[0].length() != 2) {
+            throw new InvalidInputException("Error: highlight input needs to be a character (column) followed by a number (row)");
+        }
+
+        var column = params[0].charAt(0);
+        var row = params[0].charAt(1);
+        int rowNum;
+        if (!(Character.isLetter(column))) {
+            throw new InvalidInputException("Error: ensure your highlight input position starts with a letter to the corresponding column!");
+        }
+        try {
+            rowNum = Character.getNumericValue(row);
+        } catch(Exception error) {
+            throw new InvalidInputException("Error: ensure your highlight input position ends with a number to the corresponding row!");
+        }
+
+        // change column letter to number
+        int columnNum = convertColumnToNum(column, "");
+
+        // check that rows are not 0 or 9
+        if (rowNum == 0 || rowNum == 9) {
+            throw new InvalidInputException("Error: your row position cannot be 0 or 9, recheck the board");
+        }
+
+        highlightPosition = new ChessPosition(rowNum, columnNum);
 
         // highlights specified pieces possible moves. call valid moves, redraw with those moves highlighted
-        return "";
+        return "highlighting possible moves";
     }
 
     public String resign(String[] params) throws Exception {
@@ -343,5 +345,23 @@ public class Client {
 
     public String getTeamColor() {
         return teamColor;
+    }
+
+    private int convertColumnToNum(Character column, String columnOrder) throws Exception {
+        return switch (column) {
+            case 'a' -> 1;
+            case 'b' -> 2;
+            case 'c' -> 3;
+            case 'd' -> 4;
+            case 'e' -> 5;
+            case 'f' -> 6;
+            case 'g' -> 7;
+            case 'h' -> 8;
+            default -> throw new InvalidInputException("Error: your " + columnOrder + "column is not a letter option on the board, try again");
+        };
+    }
+
+    public ChessPosition getHighlightPosition() {
+        return highlightPosition;
     }
 }
