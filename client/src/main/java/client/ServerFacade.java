@@ -40,7 +40,6 @@ public class ServerFacade {
     public void logout(LogoutRequest logoutRequest) throws Exception {
         var request = buildRequest("DELETE", "/session", logoutRequest, logoutRequest.authToken());
         sendRequest(request);
-        // should handle....?
     }
 
     public CreateGameResult createGame(CreateGameRequest createGameRequest) throws Exception {
@@ -85,8 +84,6 @@ public class ServerFacade {
     private HttpResponse<String> sendRequest(HttpRequest request) throws Exception {
         try {
             return httpClient.send(request, BodyHandlers.ofString());
-        //} catch(UnauthorizedException error) {
-
         } catch(Exception error) {
             throw new Exception(error.getMessage());
         }

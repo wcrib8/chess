@@ -39,7 +39,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case CONNECT -> connect(session, command);
                 case MAKE_MOVE -> makeMove(session, gson.fromJson(ctx.message(), MakeMoveCommand.class));
                 case LEAVE -> leave(session, command);
-                case RESIGN -> resign(session, command);
+                case RESIGN -> resign(command);
             }
         } catch (UnauthorizedException | InvalidMoveException | InvalidGameCommandException error) {
             connections.sendToRoot(session, new ErrorMessage(ERROR, error.getMessage()));
@@ -97,7 +97,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcast(session, new NotificationMessage(NOTIFICATION, message), command.getGameID());
     }
 
-    private void resign(Session session, UserGameCommand command) throws Exception {
+    private void resign(UserGameCommand command) throws Exception {
         ResignResult result = gameService.resign(command.getAuthToken(), command.getGameID());
 
         // send notification to everyone including root

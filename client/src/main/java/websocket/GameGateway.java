@@ -17,10 +17,6 @@ public interface GameGateway { // maybe not all void?
 
     void joinGame(JoinGameRequest request) throws Exception;
 
-    void playGame(JoinGameRequest request) throws Exception;
-
-    void observeGame(JoinGameRequest request) throws Exception;
-
     void connect(String authToken, int gameID) throws Exception;
 
     void makeMove(String authToken, int gameID, ChessMove move) throws Exception;
@@ -28,6 +24,4 @@ public interface GameGateway { // maybe not all void?
     void resign(String authToken, int gameID) throws Exception;
 
     void leave(String authToken, int gameID) throws Exception;
-
-    // redraw or highlight need??
 }

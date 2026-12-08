@@ -17,11 +17,6 @@ import static ui.EscapeSequences.*;
 
 public class Repl implements NotificationObserver {
     private Client client;
-    ChessGame lastGame = null;
-
-//    public Repl(Client client) {
-//        this.client = client;
-//    }
 
     public void setClient(Client client) {
         this.client = client;
@@ -47,7 +42,7 @@ public class Repl implements NotificationObserver {
 
     public void printGameCommands(String result) {
         switch (result) {
-            case "redrawing board" -> printBoard(lastGame.getBoard(), null);
+            case "redrawing board" -> printBoard(client.getLastGame().getBoard(), null);
             case "highlighting possible moves" -> highlight();
         }
     }
@@ -82,15 +77,16 @@ public class Repl implements NotificationObserver {
 
     private void loadGame(ChessGame game) {
         printBoard(game.getBoard(), null);
-        lastGame = game;
+        client.setLastGame(game);
     }
 
     private void highlight() {
         ChessPosition position = client.getHighlightPosition();
-        if (position == null) {
+        ChessBoard board = client.getLastGame().getBoard();
+        if (board.getPiece(position) == null) {
             System.out.println("Oops! that position doesn't have a piece, try again!");
         } else {
-            Collection<ChessMove> moves = lastGame.validMoves(position);
+            Collection<ChessMove> moves = client.getLastGame().validMoves(position);
             Collection<ChessPosition> highlightSpots = new ArrayList<>();
             for (ChessMove move : moves) {
                 highlightSpots.add(move.getEndPosition());
@@ -98,7 +94,7 @@ public class Repl implements NotificationObserver {
             if (highlightSpots.isEmpty()) {
                 System.out.println("No possible moves for this piece!");
             } else {
-                printBoard(lastGame.getBoard(), highlightSpots);
+                printBoard(board, highlightSpots);
             }
         }
     }

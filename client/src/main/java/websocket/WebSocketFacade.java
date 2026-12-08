@@ -6,7 +6,6 @@ import jakarta.websocket.*;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.*;
-
 import java.net.URI;
 
 public class WebSocketFacade extends Endpoint {
@@ -28,7 +27,7 @@ public class WebSocketFacade extends Endpoint {
                     case LOAD_GAME -> notificationObserver.notify(new Gson().fromJson(message, LoadGameMessage.class));
                     case ERROR -> notificationObserver.notify(new Gson().fromJson(message, ErrorMessage.class));
                     case NOTIFICATION -> notificationObserver.notify(new Gson().fromJson(message, NotificationMessage.class));
-                };
+                }
             });
         } catch(Exception error) {
             throw new Exception("Something wrong in websocket facade");
@@ -43,7 +42,7 @@ public class WebSocketFacade extends Endpoint {
             var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
-            throw new Exception("oopsies in websocketfacade connect"); // change handling
+            throw new Exception("Mistake in WebsocketFacade connect");
         }
     }
 
@@ -52,7 +51,7 @@ public class WebSocketFacade extends Endpoint {
             var command = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, authToken, gameID, move);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
-            throw new Exception("oopsies in websocketfacade makeMove"); // change handling
+            throw new Exception("Mistake in WebsocketFacade makeMove");
         }
     }
 
@@ -61,7 +60,7 @@ public class WebSocketFacade extends Endpoint {
             var command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
-            throw new Exception("oopsies in websocketfacade resign"); // change handling
+            throw new Exception("Mistake in WebsocketFacade resign");
         }
     }
 
@@ -70,7 +69,7 @@ public class WebSocketFacade extends Endpoint {
             var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
             this.session.getBasicRemote().sendText(new Gson().toJson(command));
         } catch(Exception error) {
-            throw new Exception("oopsies in websocketfacade leave"); // change handling
+            throw new Exception("Mistake in WebsocketFacade leave");
         }
     }
 }

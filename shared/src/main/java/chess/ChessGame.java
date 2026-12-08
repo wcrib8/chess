@@ -114,6 +114,8 @@ public class ChessGame {
                     } else {
                         currentTeamTurn = TeamColor.WHITE;
                     }
+
+
                     return;
                 }
             }

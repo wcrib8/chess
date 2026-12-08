@@ -41,17 +41,7 @@ public class RemoteGateway implements GameGateway {
     }
 
     @Override
-    public void joinGame(JoinGameRequest request) throws Exception { // use this one? or separate into play and observe?
-        serverFacade.joinGame(request);
-    }
-
-    @Override
-    public void playGame(JoinGameRequest request) throws Exception {
-        serverFacade.joinGame(request);
-    }
-
-    @Override
-    public void observeGame(JoinGameRequest request) throws Exception {
+    public void joinGame(JoinGameRequest request) throws Exception {
         serverFacade.joinGame(request);
     }
 

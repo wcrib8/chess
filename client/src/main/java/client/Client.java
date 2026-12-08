@@ -5,10 +5,11 @@ import client.exceptions.InvalidInputException;
 import model.requests.*;
 import model.responses.*;
 import websocket.GameGateway;
-
 import java.util.Arrays;
 import java.util.Scanner;
-
+import static chess.ChessPiece.PieceType.*;
+import static chess.ChessPiece.PieceType.BISHOP;
+import static chess.ChessPiece.PieceType.KNIGHT;
 import static java.lang.Integer.parseInt;
 
 public class Client {
@@ -18,6 +19,7 @@ public class Client {
     private String teamColor = null;
     private int myGameID = -1;
     private ChessPosition highlightPosition = null;
+    ChessGame lastGame = null;
 
     public Client(GameGateway remote) {
         this.remote = remote;
@@ -81,7 +83,7 @@ public class Client {
         }
     }
 
-    public String help(String[] params) throws Exception { // no params check, prolly not important
+    public String help(String[] params) throws Exception {
         if (params.length != 0) {
             throw new InvalidInputException("Error: help requires no extra inputs, just type 'help'");
         }
@@ -183,7 +185,7 @@ public class Client {
         } catch(Exception error) {
             throw new InvalidInputException("Error: gameID is specified first, and should only be a number separated by spaces");
         }
-        remote.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID)); // or play game?
+        remote.joinGame(new JoinGameRequest(authToken, params[1].toUpperCase(), gameID));
         remote.connect(authToken, gameID);
 
         state = State.GAME;
@@ -199,7 +201,6 @@ public class Client {
         int gameID = parseInt(params[0]);
         remote.joinGame(new JoinGameRequest(authToken, "SPECTATOR", gameID));
         remote.connect(authToken, gameID);
-        // observers don't call the join endpoint? just ws?
 
         state = State.GAME;
         myGameID = gameID;
@@ -242,7 +243,6 @@ public class Client {
             throw new InvalidInputException("Error: ensure your move input positions end with a number to the corresponding row!");
         }
 
-        // change column letter to number
         int initialColumnNum = convertColumnToNum(initialColumn, "initial");
         int finalColumnNum = convertColumnToNum(finalColumn, "final");
 
@@ -251,11 +251,17 @@ public class Client {
             throw new InvalidInputException("Error: your initial or final row position cannot be 0 or 9, recheck the board");
         }
 
-        // send off
+        // check for promotion and send off
         ChessMove move = new ChessMove(new ChessPosition(initialRowNum, initialColumnNum),
-                new ChessPosition(finalRowNum, finalColumnNum), null); // null for promotion piece?
-        remote.makeMove(authToken, myGameID, move);
-
+                new ChessPosition(finalRowNum, finalColumnNum), null);
+        int promoteRow = move.getEndPosition().getRow();
+        ChessPiece piece = lastGame.getBoard().getPiece(move.getStartPosition());
+        if (piece.getPieceType() == PAWN && (promoteRow == 1 || promoteRow == 8)) {
+            chess.ChessPiece.PieceType promotionPiece = askPromotionPiece();
+            remote.makeMove(authToken, myGameID, new ChessMove(move.getStartPosition(), move.getEndPosition(), promotionPiece));
+        } else {
+            remote.makeMove(authToken, myGameID, move);
+        }
         return "";
     }
 
@@ -279,7 +285,6 @@ public class Client {
             throw new InvalidInputException("Error: ensure your highlight input position ends with a number to the corresponding row!");
         }
 
-        // change column letter to number
         int columnNum = convertColumnToNum(column, "");
 
         // check that rows are not 0 or 9
@@ -296,7 +301,7 @@ public class Client {
         if (params.length != 0) {
             throw new InvalidInputException("Error: resign requires no extra inputs, just type 'resign'");
         }
-        // prompt user to confirm, if yes game is over, not left game yet tho
+
         System.out.println("Are you sure you want to resign and forfeit the game? type 'yes' to resign");
         Scanner scanner = new Scanner(System.in);
         String prompt = scanner.nextLine();
@@ -311,8 +316,8 @@ public class Client {
         if (params.length != 0) {
             throw new InvalidInputException("Error: leave requires no extra inputs, just type 'leave'");
         }
-        // removes user, back to post login ui, alerts clients
-        remote.leave(authToken, myGameID); // don't input gameID, just local one?
+
+        remote.leave(authToken, myGameID);
         state = State.SIGNED_IN;
         myGameID = -1;
         return "You have left the game";
@@ -325,6 +330,10 @@ public class Client {
     public String getTeamColor() {
         return teamColor;
     }
+
+    public ChessGame getLastGame() {return lastGame;}
+
+    public void setLastGame(ChessGame game) {lastGame = game;}
 
     private int convertColumnToNum(Character column, String columnOrder) throws Exception {
         return switch (column) {
@@ -342,5 +351,25 @@ public class Client {
 
     public ChessPosition getHighlightPosition() {
         return highlightPosition;
+    }
+
+    private chess.ChessPiece.PieceType askPromotionPiece() {
+        System.out.println("""
+                What piece do you want to promote your pawn to? Options:
+                Queen: type 'queen'
+                Rook: type 'rook'
+                Bishop: type bishop'
+                Knight: type 'knight'""");
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            String prompt = scanner.nextLine();
+            switch (prompt.toLowerCase()) {
+                case "queen": return QUEEN;
+                case "rook": return ROOK;
+                case "bishop": return BISHOP;
+                case "knight": return KNIGHT;
+                default: System.out.println("that is not an option, try again");
+            }
+        }
     }
 }
