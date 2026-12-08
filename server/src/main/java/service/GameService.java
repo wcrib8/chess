@@ -9,6 +9,8 @@ import model.responses.*;
 import server.exceptions.UnauthorizedException;
 import websocket.exceptions.InvalidGameCommandException;
 
+import java.util.Objects;
+
 import static chess.ChessGame.TeamColor.BLACK;
 import static chess.ChessGame.TeamColor.WHITE;
 
@@ -115,9 +117,9 @@ public class GameService {
         // if player, clear name from db
         String username = authorized(authToken);
         GameData game = dataAccess.getGame(gameID);
-        if (game.whiteUsername().equals(username)) {
+        if (Objects.equals(game.whiteUsername(), username)) {
             dataAccess.updateGame(game, "WHITE", null);
-        } else if (game.blackUsername().equals(username)) {
+        } else if (Objects.equals(game.blackUsername(), username)) {
             dataAccess.updateGame(game, "BLACK", null);
         }
 

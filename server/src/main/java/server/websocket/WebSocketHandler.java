@@ -76,7 +76,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcast(null, new LoadGameMessage(LOAD_GAME, result.game()), gameID); // or result game id?
 
         // send notification to all others describing move
-        var message = String.format("%s moved piece from %s to %s", result.username(), result.move().getStartPosition(), result.move().getEndPosition());
+        var message = String.format("%s moved piece from %s to %s", result.username(),
+                result.move().getStartPosition(), result.move().getEndPosition());
         connections.broadcast(session, new NotificationMessage(NOTIFICATION, message), gameID);
 
         // check, checkmate, or stalemate

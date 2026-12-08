@@ -157,7 +157,7 @@ public class MySqlDataAccess implements DataAccess {
     public void updateGameplay(GameData gameData) throws DataAccessException {
         try {
             String statement = "UPDATE games SET game=? WHERE gameID=?";
-            executeUpdate(statement, gameData.game(), gameData.gameID());
+            executeUpdate(statement, new Gson().toJson(gameData.game()), gameData.gameID());
         } catch (SQLException error) {
             throw new DataAccessException("Error: failed to connect to database. ", error);
         }

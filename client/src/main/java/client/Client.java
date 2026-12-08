@@ -16,7 +16,6 @@ public class Client {
     private String authToken = null;
     private final GameGateway remote;
     private String teamColor = null;
-    //private ChessGame myGame = null;
     private int myGameID = -1;
     private ChessPosition highlightPosition = null;
 
@@ -321,10 +320,6 @@ public class Client {
 
     public State getState() {
         return state;
-    }
-
-    public void changeState() {
-        state = State.SIGNED_IN; // temporary function for phase 5, delete later
     }
 
     public String getTeamColor() {
