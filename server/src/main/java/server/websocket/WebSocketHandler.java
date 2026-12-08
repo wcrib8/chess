@@ -42,7 +42,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case RESIGN -> resign(session, command);
             }
         } catch (UnauthorizedException | InvalidMoveException | InvalidGameCommandException error) {
-            connections.sendToRoot(session, new ErrorMessage(ERROR, error.toString()));
+            connections.sendToRoot(session, new ErrorMessage(ERROR, error.getMessage()));
         } catch (Exception error) {
             connections.sendToRoot(session, new ErrorMessage(ERROR, "Error: unknown error in websocket handler"));
         }
@@ -101,7 +101,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ResignResult result = gameService.resign(command.getAuthToken(), command.getGameID());
 
         // send notification to everyone including root
-        var message = String.format("%s has resigned!", result.username());
+        var message = String.format("%s has resigned! Game over!", result.username());
         connections.broadcast(null, new NotificationMessage(NOTIFICATION, message), command.getGameID());
     }
 }

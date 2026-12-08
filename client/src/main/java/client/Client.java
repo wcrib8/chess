@@ -256,7 +256,7 @@ public class Client {
                 new ChessPosition(finalRowNum, finalColumnNum), null); // null for promotion piece?
         remote.makeMove(authToken, myGameID, move);
 
-        return "made move!";
+        return "";
     }
 
     public String highlightMoves(String[] params) throws Exception {
@@ -302,7 +302,7 @@ public class Client {
         String prompt = scanner.nextLine();
         if (prompt.equals("yes")) {
             remote.resign(authToken, myGameID);
-            return "Resigned from the game. Leave to play or observe another game";
+            return "";
         }
         return "Resign failed";
     }

@@ -37,7 +37,7 @@ public class Repl implements NotificationObserver {
             String prompt = scanner.nextLine();
             try {
                 result = client.evaluateState(prompt);
-                System.out.print(SET_TEXT_COLOR_GREEN + result);
+                System.out.println(SET_TEXT_COLOR_GREEN + result);
                 checkIfInGame(result);
             } catch (Exception error) {
                 System.out.print(error.getMessage());
@@ -162,12 +162,10 @@ public class Repl implements NotificationObserver {
 
     private void printBoardBackground(int row, int column, Collection<ChessPosition> highlightSpots) {
         ChessPosition checkHighlight = new ChessPosition(row, column);
-        if (highlightSpots != null) {
-            if (highlightSpots.contains(checkHighlight)) {
-                System.out.print(SET_BG_COLOR_GREEN);
-            }
+        if (highlightSpots != null && highlightSpots.contains(checkHighlight)) {
+            System.out.print(SET_BG_COLOR_GREEN);
         }
-        if ((row + column) % 2 == 0) {
+        else if ((row + column) % 2 == 0) {
             System.out.print(SET_BG_COLOR_LIGHT_GREY);
         }
         else {
